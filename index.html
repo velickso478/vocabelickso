@@ -76,7 +76,14 @@ code{overflow-wrap:anywhere}
 .lk input{background:#fff;color:#111;border:0;border-bottom:2px solid #d3dbf1;border-radius:0;font-size:26px;font-weight:700;padding:6px 2px;min-height:52px}
 .lk input:focus{outline:0;border-bottom-color:var(--blue)}.lk #fn{font-size:17px;font-weight:400;min-height:44px}
 .lk .auto{color:#1f3fa6}
-.alt{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;min-height:0}.alt button{min-height:34px;padding:2px 10px;font-size:14px;font-weight:500;background:#eef2fd;color:#1f3fa6;border:0;border-radius:99px}
+.iw{display:flex;gap:8px;align-items:flex-end}.iw input{flex:1;min-width:0}
+.more{flex:none;width:50px;min-height:46px;padding:0;display:grid;place-items:center;background:#eef2fd;color:#1f3fa6;border:0;border-radius:12px}.more svg{transition:transform .15s}.more[aria-expanded=true] svg{transform:rotate(180deg)}.more.wait{opacity:.5}
+.alt{margin-top:8px;background:#f4f6fd;border-radius:12px;padding:6px 12px 12px;max-height:55vh;overflow:auto;-webkit-overflow-scrolling:touch}
+.alt h4{margin:10px 0 4px;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#59617f}.alt h4 small{text-transform:none;letter-spacing:0;font-weight:500}
+.alt .gl{font-size:13px;color:#59617f;margin:8px 0 4px}.alt .ch{display:flex;flex-wrap:wrap;gap:6px}
+.alt .ch button{min-height:36px;padding:2px 12px;font-size:15px;font-weight:600;background:#fff;color:#1f3fa6;border:1px solid #d3dbf1;border-radius:99px}.alt .ch button small{color:#7a819c;font-weight:500;margin-left:4px}
+.alt .ex{display:block;width:100%;text-align:left;background:transparent;border:0;border-left:3px solid #d3dbf1;border-radius:0;padding:2px 0 2px 10px;margin:8px 0 2px;min-height:0;font-size:14px;font-weight:400;font-style:italic;color:#222}.alt .ex span{display:block;font-style:normal;color:#59617f}.alt .ex em{display:block;font-style:normal;font-size:12px;color:#1f3fa6}
+.alt .src{font-size:11px;color:#8a90a8;margin:10px 0 0}
 .lk #fmsg{color:#59617f;min-height:20px;margin:0 0 6px}.lk #fmsg.dup{color:#b4232a;font-weight:600}
 .nt summary{color:#59617f;font-size:15px;font-weight:600;min-height:32px}
 .bigrow{display:grid;grid-template-columns:2fr 1fr;gap:10px;margin-top:14px}.big{min-height:58px;font-size:19px;border-radius:12px}
@@ -204,14 +211,14 @@ background-image:linear-gradient(#fff,#fff),repeating-linear-gradient(transparen
  <div class="seg" role="group" aria-label="How to add"><button id="amHand" aria-pressed="true">By hand</button><button id="amAi" aria-pressed="false">With AI</button></div>
  <div id="addHand">
   <form id="f" class="lk" autocomplete="off">
-   <div class="fld"><label for="fa" id="la">English</label><input id="fa" maxlength="300" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done"><div class="alt" id="altA"></div></div>
-   <div class="fld"><label for="fb" id="lb">German</label><input id="fb" maxlength="300" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done"><div class="alt" id="altB"></div></div>
+   <div class="fld"><label for="fa" id="la">English</label><div class="iw"><input id="fa" maxlength="300" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done"><button type="button" class="more" id="moA" data-more="a" hidden aria-expanded="false" aria-controls="altA" aria-label="Show more translations and examples"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div><div class="alt" id="altA" hidden></div></div>
+   <div class="fld"><label for="fb" id="lb">German</label><div class="iw"><input id="fb" maxlength="300" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done"><button type="button" class="more" id="moB" data-more="b" hidden aria-expanded="false" aria-controls="altB" aria-label="Show more translations and examples"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div><div class="alt" id="altB" hidden></div></div>
    <p class="small" id="fmsg" aria-live="polite"></p>
    <details class="nt"><summary>Example or note</summary><input id="fn" maxlength="500" placeholder="e.g. She runs every morning." style="margin-top:6px"></details>
    <div class="bigrow"><button class="pri big" id="fAdd">Add</button><button type="button" class="big" id="fClr">Clear</button></div>
   </form>
   <button type="button" class="ltab" id="lTab"><span class="mut">List</span> <b id="curList"></b> <span aria-hidden="true">▾</span></button>
-  <p class="small mut" style="margin-top:14px">Type a word in English or German and it is translated into the other field right away, so you can also use this to look words up. Translations come from the free MyMemory service and need internet; words you already have are found offline.</p>
+  <p class="small mut" style="margin-top:14px">Type a word in English or German and it is translated into the other field right away, so you can also use this to look words up. Tap the arrow next to a translation for more meanings, word types and example sentences. Translations come from the free MyMemory service, alternatives and examples from Wiktionary; both need internet. Words you already have are found offline.</p>
  </div>
  <div id="addAi" hidden>
  <div class="box">
@@ -643,27 +650,99 @@ const lc=code=>(code||'').slice(0,2).toLowerCase();
 const curList=()=>S.meta.lastList||'';
 function fillCurList(){$('#curList').textContent=curList()||'No list'}
 function setMsg(t,dup){const m=$('#fmsg');m.textContent=t||'';m.classList.toggle('dup',!!dup)}
-function fillField(side,val,alts){const el=$(side==='a'?'#fa':'#fb');el.value=val;el.classList.add('auto');F[side].auto=true;F[side].user=false;
- $(side==='a'?'#altA':'#altB').innerHTML=(alts||[]).filter(x=>x&&norm(x)!==norm(val)).slice(0,4).map(x=>`<button type="button" data-alt="${side}" data-v="${esc(x)}">${esc(x)}</button>`).join('')}
+const ALT={a:{mm:[],dict:null},b:{mm:[],dict:null}};
+const altEl=side=>$(side==='a'?'#altA':'#altB'),moEl=side=>$(side==='a'?'#moA':'#moB');
+function closeAlt(side){altEl(side).hidden=true;moEl(side).setAttribute('aria-expanded','false')}
+function resetAlt(side){ALT[side]={mm:[],dict:null};altEl(side).innerHTML='';closeAlt(side);moEl(side).hidden=true;moEl(side).classList.remove('wait')}
+const ART={m:'der',f:'die',n:'das',p:'die (pl.)'};
+function renderAlt(side){const A=ALT[side],cur=norm($(side==='a'?'#fa':'#fb').value),chip=(w,g)=>`<button type="button" data-alt="${side}" data-v="${esc(w)}">${esc(w)}${g&&ART[g]?`<small>${ART[g]}</small>`:''}</button>`;
+ let h='';const mm=A.mm.filter(x=>x&&norm(x)!==cur).slice(0,6);
+ if(mm.length)h+=`<h4>Other translations</h4><div class="ch">${mm.map(x=>chip(x)).join('')}</div>`;
+ for(const g of (A.dict||[])){
+  h+=`<h4>${esc(g.pos)}${g.g&&ART[g.g]?` <small>${ART[g.g]}</small>`:''}</h4>`;
+  for(const se of g.senses.slice(0,6)){if(se.gloss)h+=`<div class="gl">${esc(se.gloss)}</div>`;if(se.words.length)h+=`<div class="ch">${se.words.slice(0,8).map(w=>chip(w.w,w.g)).join('')}</div>`}
+  for(const ex of g.ex.slice(0,2))h+=`<button type="button" class="ex" data-note="${esc(ex.t)}">${esc(ex.t)}${ex.tr?`<span>${esc(ex.tr)}</span>`:''}<em>Tap to use as example</em></button>`}
+ if(A.dict&&A.dict.length)h+=`<p class="src">Alternatives and examples: Wiktionary (CC BY-SA)</p>`;
+ altEl(side).innerHTML=h;moEl(side).hidden=!h;if(!h)closeAlt(side)}
+function fillField(side,val,alts){const el=$(side==='a'?'#fa':'#fb');el.value=val;el.classList.add('auto');F[side].auto=true;F[side].user=false;ALT[side].mm=alts||[];renderAlt(side)}
+/* Wiktionary (en.wiktionary.org, free, no key): word types, meanings, translations and examples */
+const wCache=new Map(),POS=/^(Noun|Proper noun|Verb|Adjective|Adverb|Preposition|Pronoun|Conjunction|Interjection|Phrase|Idiom|Prepositional phrase|Determiner|Numeral|Article|Particle|Contraction|Proverb|Participle)$/i;
+function splitTop(b){const out=[];let d=0,cur='';for(let i=0;i<b.length;i++){const two=b.slice(i,i+2);
+ if(two==='{{'||two==='[['){d++;cur+=two;i++;continue}if(two==='}}'||two===']]'){d--;cur+=two;i++;continue}
+ if(b[i]==='|'&&d===0){out.push(cur);cur=''}else cur+=b[i]}out.push(cur);return out}
+function tplArgs(b){const parts=splitTop(b).map(x=>x.trim()),name=(parts.shift()||'').toLowerCase(),pos=[],named={};
+ for(const x of parts){const m=/^([a-z0-9_-]+)\s*=([\s\S]*)$/i.exec(x);if(m)named[m[1].toLowerCase()]=m[2].trim();else pos.push(x)}return{name,pos,named}}
+function tplText(b){const{name:n,pos:p,named}=tplArgs(b);
+ if(/^(l|m|l-self|ll|link|mention|t\+?|tt\+?|t-simple|t\+check|t-check|ux|uxi|usex|q?uote-\w+)$/.test(n))return named.alt||p[1]||'';
+ if(/^(w|pedia|vern|taxlink|taxfmt|ng|n-g|non-gloss|non-gloss definition|ngd|smallcaps|nowrap|small|sub|sup)$/.test(n))return p[0]||'';
+ if(/^(gloss|gl)$/.test(n))return'('+(p[0]||'')+')';
+ if(/ of$/.test(n)&&p[1])return n.replace(/^(en|de)-/,'').replace(/^inflection of$/,'form of')+' '+p[1];
+ return''}
+function wclean(s){s=String(s).replace(/<ref[^>]*\/>|<ref[\s\S]*?<\/ref>|<!--[\s\S]*?-->/g,'');
+ for(let i=0;i<8&&s.includes('{{');i++){const t=s.replace(/\{\{([^{}]*)\}\}/g,(m,b)=>tplText(b));if(t===s)break;s=t}
+ return s.replace(/\[\[(?:[^\]|]*\|)?([^\]]*)\]\]/g,'$1').replace(/'{2,}/g,'').replace(/<[^>]+>/g,'').replace(/&nbsp;/g,' ').replace(/\s+/g,' ').replace(/^[\s,;:]+|[\s,;:]+$/g,'').replace(/\(\s*\)/g,'').trim()}
+function firstTpl(line,names){for(const nm of names){const i=line.indexOf('{{'+nm+'|');if(i<0)continue;let d=0,j=i;
+ for(;j<line.length;j++){if(line.startsWith('{{',j)){d++;j++}else if(line.startsWith('}}',j)){d--;j++;if(!d)break}}return line.slice(i+2,j-1)}return null}
+function wExample(line,lang){const b=firstTpl(line,['ux','uxi','usex']);
+ if(b){const{pos,named}=tplArgs(b);if(pos[0]&&pos[0]!==lang)return null;const t=wclean(pos[1]||'');return t?{t,tr:wclean(named.t||named.translation||pos[2]||'')}:null}
+ if(/\{\{/.test(line.replace(/\{\{(?:l|m|w|gloss)\|[^{}]*\}\}/g,'')))return null;
+ const t=wclean(line.replace(/^#+[:]\s*/,''));return t&&t.length>3?{t,tr:''}:null}
+function langSec(wt,lang){const m=new RegExp('^==\\s*'+lang+'\\s*==\\s*$','m').exec(wt);if(!m)return'';const rest=wt.slice(m.index+m[0].length),e=/^==[^=].*==\s*$/m.exec(rest);return e?rest.slice(0,e.index):rest}
+function parseSec(sec,from,to){const groups=[];let g=null,inTr=false,se=null,needSub=false;const TO={en:'English',de:'German'}[to];
+ for(const raw of sec.split('\n')){const line=raw.trim();const h=/^(={3,6})\s*(.+?)\s*\1$/.exec(line);
+  if(h){const name=wclean(h[2]);if(POS.test(name)){g={pos:name[0].toUpperCase()+name.slice(1),g:'',senses:[],defs:[],ex:[]};groups.push(g)}inTr=/^Translations$/i.test(name);continue}
+  if(!g)continue;
+  if(from==='de'&&!g.g){const m=/^\{\{de-(?:noun|proper noun)\|([mfn])/.exec(line);if(m)g.g=m[1]}
+  if(inTr){if(/\{\{(trans-see|see translation subpage|checktrans-top)/i.test(line)){if(!/checktrans/i.test(line))needSub=true;continue}
+   const tt=firstTpl(line,['trans-top','trans-top-also']);if(tt){const{pos}=tplArgs(tt);se={gloss:wclean(pos[0]||''),words:[]};g.senses.push(se);continue}
+   if(/^\{\{trans-bottom/.test(line)){se=null;continue}
+   if(se&&new RegExp('^\\*\\s*'+TO+'\\s*:').test(line)){const re=/\{\{(t\+?|tt\+?|t-simple|t\+check|t-check)\|([^{}]*)\}\}/g;let m;
+    while((m=re.exec(line))){const{pos}=tplArgs(m[1]+'|'+m[2]);if(pos[0]!==to||!pos[1])continue;const w=wclean(pos[1]);if(w&&!se.words.some(x=>x.w===w))se.words.push({w,g:(pos.slice(2).find(x=>/^[mfnp](-[sp])?$/.test(x))||'')[0]||''})}}
+   continue}
+  if(/^#[^:*#]/.test(line)){const d=wclean(line.replace(/^#\s*/,''));if(d)g.defs.push(d)}
+  else if(/^#:/.test(line)&&!/^#::/.test(line)){const ex=wExample(line,from);if(ex&&g.ex.length<3)g.ex.push(ex)}}
+ for(const x of groups){if(from==='de'){x.senses=x.defs.map(d=>({gloss:d,words:d.split(/[;,](?![^(]*\))/).map(w=>w.replace(/\([^)]*\)/g,'').trim()).filter(w=>w&&w.split(' ').length<=4&&!/ of /.test(w)).map(w=>({w,g:''}))}))}
+  else{x.senses=x.senses.filter(s=>s.words.length);if(!x.senses.length)x.senses=x.defs.slice(0,3).map(d=>({gloss:d,words:[]}))}}
+ return{groups:groups.filter(x=>x.senses.length||x.ex.length),needSub}}
+async function wiktGet(title){const r=await fetch('https://en.wiktionary.org/w/api.php?action=parse&format=json&formatversion=2&origin=*&prop=wikitext&redirects=1&page='+encodeURIComponent(title));
+ if(!r.ok)return'';const j=await r.json();return j&&j.parse&&j.parse.wikitext||''}
+async function wikt(word,from,to){const L={en:'English',de:'German'};if(!L[from]||!L[to]||from===to||word.split(/\s+/).length>3||word.length>40)return null;
+ const k=from+'|'+to+'|'+word;if(wCache.has(k))return wCache.get(k);
+ const tries=[...new Set([word,word.toLowerCase(),word[0].toUpperCase()+word.slice(1).toLowerCase()])];let sec='',title='';
+ for(const t of tries){const wt=await wiktGet(t);sec=langSec(wt,L[from]);if(sec){title=t;break}}
+ let out=null;if(sec){const r=parseSec(sec,from,to);
+  if(r.needSub&&from==='en'){try{const sub=langSec(await wiktGet(title+'/translations'),L.en);if(sub){const s2=parseSec(sub,from,to);
+   for(const g2 of s2.groups){const g=r.groups.find(x=>x.pos===g2.pos);const tr=g2.senses.filter(s=>s.words.length);if(!tr.length)continue;
+    if(g){if(!g.senses.some(s=>s.words.length))g.senses=tr}else r.groups.push(g2)}}}catch(e){}}
+  out=r.groups.length?r.groups:null}
+ wCache.set(k,out);return out}
 async function translate(text,from,to){const k=from+'|'+to+'|'+norm(text);if(tCache.has(k))return tCache.get(k);
  const r=await fetch('https://api.mymemory.translated.net/get?q='+encodeURIComponent(text)+'&langpair='+encodeURIComponent(from+'|'+to));if(!r.ok)throw new Error('HTTP '+r.status);
  const j=await r.json();let main=String(j?.responseData?.translatedText||'').trim();if(/MYMEMORY WARNING|INVALID|QUERY LENGTH/i.test(main))throw new Error(main.slice(0,80));
  const alts=[...new Set((j.matches||[]).filter(m=>m&&m.translation&&+m.quality>=50).sort((x,y)=>(+y.quality)-(+x.quality)).map(m=>String(m.translation).trim()))];
  if(text===text.toLowerCase()&&main&&!(to==='de'))main=main.toLowerCase();
  const out={main,alts};tCache.set(k,out);return out}
+function firstDictWord(d){for(const g of d||[])for(const s of g.senses)if(s.words.length)return s.words[0].w;return''}
 function lookup(from){const src=from==='a'?'#fa':'#fb',dst=from==='a'?'b':'a',txt=$(src).value.trim(),k=cfg(),my=++tSeq;
  const own=live().find(c=>from==='a'?key(c.a)===key(txt):norm(c.b).split(/\s*,\s*/).includes(norm(txt)));
- if(!txt){if(F[dst].auto){$(dst==='a'?'#fa':'#fb').value='';F[dst].auto=false;$(dst==='a'?'#altA':'#altB').innerHTML=''}setMsg('');return}
- if(own){fillField(dst,from==='a'?own.b:own.a,[]);setMsg(`Already in ${own.list?'“'+own.list+'”':'your box'}: ${own.a} – ${own.b}`,true);return}
+ resetAlt(dst);
+ if(!txt){if(F[dst].auto){$(dst==='a'?'#fa':'#fb').value='';F[dst].auto=false}setMsg('');return}
+ if(own){fillField(dst,from==='a'?own.b:own.a,[]);setMsg(`Already in ${own.list?'“'+own.list+'”':'your box'}: ${own.a} – ${own.b}`,true);
+  if(navigator.onLine)wikt(txt.replace(/^to\s+/i,''),lc(from==='a'?k.codeA:k.codeB),lc(from==='a'?k.codeB:k.codeA)).then(d=>{if(my===tSeq&&d){ALT[dst].dict=d;renderAlt(dst)}}).catch(()=>{});return}
  if(!navigator.onLine){setMsg('Offline: type the translation yourself.');return}
- setMsg('Translating…');
- translate(txt,lc(from==='a'?k.codeA:k.codeB),lc(from==='a'?k.codeB:k.codeA)).then(r=>{if(my!==tSeq||F[dst].user)return;if(!r.main){setMsg('No translation found.');return}fillField(dst,r.main,r.alts);setMsg('Translated automatically. Tap a suggestion or edit it.')})
-  .catch(()=>{if(my===tSeq)setMsg('Translation is not available right now. Type it yourself.')})}
+ setMsg('Translating…');const fl=lc(from==='a'?k.codeA:k.codeB),tl=lc(from==='a'?k.codeB:k.codeA),mo=moEl(dst);mo.hidden=false;mo.classList.add('wait');
+ const pT=translate(txt,fl,tl).catch(()=>null),pD=wikt(txt,fl,tl).catch(()=>null);
+ pT.then(r=>{if(my!==tSeq||F[dst].user)return;if(r&&r.main){fillField(dst,r.main,r.alts);setMsg('Translated automatically. The arrow shows more.')}});
+ Promise.all([pT,pD]).then(([r,d])=>{if(my!==tSeq)return;mo.classList.remove('wait');ALT[dst].dict=d;
+  if(!(r&&r.main)&&!F[dst].user){const w=firstDictWord(d);if(w){fillField(dst,w,[]);setMsg('Translated automatically. The arrow shows more.')}else setMsg(r?'No translation found.':'Translation is not available right now. Type it yourself.')}
+  renderAlt(dst)})}
 ['a','b'].forEach(side=>{const el=$(side==='a'?'#fa':'#fb'),other=side==='a'?'b':'a';
- el.addEventListener('input',()=>{F[side].user=!!el.value.trim();F[side].auto=false;el.classList.remove('auto');$(side==='a'?'#altA':'#altB').innerHTML='';
+ el.addEventListener('input',()=>{F[side].user=!!el.value.trim();F[side].auto=false;el.classList.remove('auto');resetAlt(side);
   if(!F[other].user){clearTimeout(tTimerA);tTimerA=setTimeout(()=>lookup(side),450)}else setMsg('')})});
-$('#f').addEventListener('click',e=>{const t=e.target.closest('[data-alt]');if(!t)return;const side=t.dataset.alt,el=$(side==='a'?'#fa':'#fb');el.value=t.dataset.v;el.classList.add('auto');t.remove()});
-function clearHand(){$('#fa').value=$('#fb').value=$('#fn').value='';['a','b'].forEach(x=>{F[x].user=F[x].auto=false});$('#altA').innerHTML=$('#altB').innerHTML='';$('#fa').classList.remove('auto');$('#fb').classList.remove('auto');setMsg('');tSeq++}
+$('#f').addEventListener('click',e=>{const mo=e.target.closest('[data-more]');if(mo){const side=mo.dataset.more,open=altEl(side).hidden&&!!altEl(side).innerHTML;altEl(side).hidden=!open;mo.setAttribute('aria-expanded',String(open));return}
+ const n=e.target.closest('[data-note]');if(n){$('#fn').value=n.dataset.note;$('#fn').closest('details').open=true;setMsg('Example added. Edit it if you like.');return}
+ const t=e.target.closest('[data-alt]');if(!t)return;const side=t.dataset.alt,el=$(side==='a'?'#fa':'#fb');el.value=t.dataset.v;el.classList.add('auto');F[side].user=false;F[side].auto=true;closeAlt(side);renderAlt(side)});
+function clearHand(){$('#fa').value=$('#fb').value=$('#fn').value='';['a','b'].forEach(x=>{F[x].user=F[x].auto=false});resetAlt('a');resetAlt('b');$('#fa').classList.remove('auto');$('#fb').classList.remove('auto');setMsg('');tSeq++}
 $('#fClr').onclick=()=>{clearHand();$('#fa').focus()};
 $('#f').addEventListener('submit',e=>{
  e.preventDefault();const a=str($('#fa').value,300),b=str($('#fb').value,300),note=str($('#fn').value,500),list=curList();
@@ -851,7 +930,7 @@ function busy(){return view==='learn'&&L.on&&!!L.cur||view==='words'&&wmode==='c
 function pageStep(n){if(busy())return;let i=PAGES.findIndex(p=>p[0]===view&&(!p[1]||p[1]===amode));if(i<0)i=0;
  const t=PAGES[(i+n+PAGES.length)%PAGES.length];if(t[1])setAmode(t[1]);if(view!==t[0])location.hash=t[0]}
 {let sx=0,sy=0,on=false,swiped=false,st=0;
- const skip=t=>t.closest('input,textarea,select,.kk,.dlg,.prev,#thumbs,[contenteditable]');
+ const skip=t=>t.closest("input,textarea,select,.kk,.dlg,.prev,#thumbs,.alt,[contenteditable]");
  const start=(x,y,t)=>{on=!skip(t)&&!document.querySelector('.dlg.on')&&!busy();swiped=false;sx=x;sy=y;st=Date.now()};
  const end=(x,y)=>{if(!on)return;on=false;const dx=x-sx,dy=y-sy;
   if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.5&&Date.now()-st<900&&!String(getSelection()||'')){swiped=true;setTimeout(()=>swiped=false,500);pageStep(dx>0?1:-1)}};

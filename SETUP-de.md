@@ -46,5 +46,5 @@ Dateien ersetzen und in `sw.js` die Zeile `VERSION = 'vk-5'` hochzählen.
 Quelle: `vokabel-app-src/app.html`. `python3 build.py` fügt das Anthropic SDK (1.12.0, MIT) ein und schreibt `vokabel-app/index.html`.
 
 ## Übersetzung beim Hinzufügen
-Unter Add → "By hand" Englisch oder Deutsch tippen, das andere Feld wird automatisch übersetzt (kostenloser Dienst MyMemory, braucht Internet, etwa 5000 Zeichen pro Tag).
+Unter Add → "By hand" Englisch oder Deutsch tippen, das andere Feld wird automatisch übersetzt (kostenloser Dienst MyMemory, braucht Internet, etwa 5000 Zeichen pro Tag). Der Pfeil neben der Übersetzung klappt weitere Bedeutungen nach Wortart und Beispielsätze aus Wiktionary auf (kostenlos). Antippen übernimmt eine Alternative bzw. einen Beispielsatz als Notiz.
 Beim API-Key in der Anthropic Console "Somewhere else" (API key) wählen.

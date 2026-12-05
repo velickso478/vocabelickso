@@ -1,7 +1,7 @@
 // Vocabelickso service worker: keeps the app available offline.
 // The page itself is loaded fresh from the network whenever there is internet (so updates arrive on the next open),
 // and from the cache when offline. Raise VERSION with every release.
-const VERSION = 'vk-7';
+const VERSION = 'vk-8';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon.svg', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
