@@ -40,7 +40,7 @@ am natürlichsten; offline nimmt die App automatisch eine Stimme vom Gerät.
 iPhone: bessere Stimmen unter Einstellungen → Bedienungshilfen → Gesprochene Inhalte → Stimmen → Englisch laden.
 
 ## Neue Version veröffentlichen
-Dateien ersetzen und in `sw.js` die Zeile `VERSION = 'vk-4'` hochzählen.
+Dateien ersetzen und in `sw.js` die Zeile `VERSION = 'vk-5'` hochzählen.
 
 ## Für Entwickler
 Quelle: `vokabel-app-src/app.html`. `python3 build.py` fügt das Anthropic SDK (1.12.0, MIT) ein und schreibt `vokabel-app/index.html`.

@@ -256,7 +256,7 @@ background-image:linear-gradient(var(--card),var(--card)),repeating-linear-gradi
  <h3>Storage</h3>
  <p class="small" id="stInfo"></p>
  <p class="small mut" id="instHint"></p>
- <div class="row"><button class="del" id="delS" hidden>Delete sample words</button><button class="del" id="delA">Delete all data</button></div>
+ <div class="row"><button id="resS" hidden>Restore example words</button><button class="del" id="delS" hidden>Delete sample words</button><button class="del" id="delA">Delete all data</button></div>
 </section>
 </main>
 
@@ -692,6 +692,9 @@ $('#exJ').onclick=()=>download('vocabelickso-'+stamp()+'.json',backup(),'applica
 $('#exC').onclick=()=>download('vocabelickso-'+stamp()+'.csv',csv(),'text/csv;charset=utf-8');
 $('#exCp').onclick=async()=>{try{await navigator.clipboard.writeText(backup());toast('Backup copied.')}catch(e){$('#imT').value=backup();toast('Copying is not allowed here. The backup is now in the text box below.')}};
 $('#delS').onclick=async()=>{const s=live().filter(c=>c.sample);s.forEach(c=>Object.assign(c,{del:true,a:'',b:'',note:''}));await save(s);toast(s.length+' sample words deleted.');renderAll()};
+$('#resS').onclick=async()=>{const ch=[];SAMPLE.forEach(([a,b,n],i)=>{const id='sample-'+i,c=S.cards.find(x=>x.id===id);
+  if(c&&!c.del)return;const f=mk(a,b,n,'Samples',{id,sample:true,del:false,created:1767225600000+i});if(c){Object.assign(c,f);ch.push(c)}else{S.cards.push(f);ch.push(f)}});
+ await save(ch);toast(ch.length+' example words are back in the list “Samples”.');renderAll()};
 $('#delA').onclick=async()=>{if(!await ask('Delete all data?','All words and your progress are deleted on this device'+(sec('ghTok')?' and, through sync, on your other devices too':'')+'. Download a backup first if you want to keep them.','Delete everything'))return;
  const all=live();all.forEach(c=>Object.assign(c,{del:true,a:'',b:'',note:''}));await save(all);toast('Everything deleted.');renderAll()};
 
@@ -707,7 +710,7 @@ $('#sV').onchange=e=>setCfg({voice:e.target.value});
 $('#sVt').onclick=()=>speak('The weather is lovely today, isn\'t it?',cfg().codeA);
 $('#apiKey').addEventListener('change',e=>{const v=e.target.value.trim();if(v){setSec('apiKey',v);e.target.value='';toast('API key saved on this device.');fillCfg();$('#aiNoKey').hidden=true}});
 function fillInfo(){const where={idb:'in the browser database (IndexedDB)',ls:'in simple browser storage',mem:'only for now, because this browser does not allow saving here'}[mode];const le=S.meta.lastExport;
- $('#stInfo').textContent=`${live().length} words, saved ${where}. ${le?'Last backup: '+new Date(le).toLocaleDateString()+'.':'No backup downloaded yet.'}`;$('#delS').hidden=!live().some(c=>c.sample)}
+ $('#stInfo').textContent=`${live().length} words, saved ${where}. ${le?'Last backup: '+new Date(le).toLocaleDateString()+'.':'No backup downloaded yet.'}`;$('#delS').hidden=!live().some(c=>c.sample);$('#resS').hidden=SAMPLE.every((x,i)=>live().some(c=>c.id==='sample-'+i))}
 
 /* ---------- views ---------- */
 let view='learn';const VIEWS=['learn','quiz','words','add','data'];
@@ -728,7 +731,8 @@ $('#inst').onclick=async()=>{if(!deferred)return;deferred.prompt();await deferre
 const ios=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
 $('#instHint').textContent=location.protocol==='file:'?'Opened as a file: works on this computer, but cannot be installed or used offline on a phone. Host it (see the guide) for that.':standalone?'Installed: the app also works offline.':ios?'To install on iPhone or iPad: in Safari tap Share, then “Add to Home Screen”.':'To install: in the browser menu choose “Install app” or “Add to Home screen”.';
-try{if('serviceWorker'in navigator&&/^https?:$/.test(location.protocol))navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
+try{if('serviceWorker'in navigator&&/^https?:$/.test(location.protocol)){const had=!!navigator.serviceWorker.controller;navigator.serviceWorker.register('sw.js').then(r=>r.update()).catch(()=>{});
+ let done=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!had||done)return;done=true;if(L.on)toast('A new version is ready.','Reload',()=>location.reload());else location.reload()})}}catch(e){}
 
 /* ---------- start ---------- */
 const SAMPLE=[['house','Haus','The house is old.'],['to run','laufen, rennen','She runs every morning.'],['tree','Baum',''],['beautiful','schön','What a beautiful day!'],['to remember','sich erinnern',''],['weather','Wetter','The weather is nice today.'],['knowledge','Wissen',''],['to borrow','ausleihen','Can I borrow your pen?'],['although','obwohl',''],['journey','Reise','It was a long journey.'],['enough','genug',''],['to explain','erklären','Can you explain this?']];
