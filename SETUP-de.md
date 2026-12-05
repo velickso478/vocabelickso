@@ -20,7 +20,7 @@ Alternative: https://app.netlify.com/drop und den Ordner hineinziehen.
 Die App speichert eine Kopie in einem geheimen Gist in deinem GitHub-Konto.
 1. Token erstellen: https://github.com/settings/tokens/new?scopes=gist&description=Vocabelickso%20sync
    (nur das Häkchen "gist", Ablaufdatum nach Wunsch, "Generate token", kopieren).
-2. In der App unter Data → "Sync between devices" einfügen → "Connect and sync". Auf jedem Gerät denselben Token.
+2. In der App unter Data (Personen-Symbol oben rechts) → "Sync between devices" einfügen → "Connect and sync". Auf jedem Gerät denselben Token.
 Danach synchronisiert die App automatisch beim Öffnen, nach Änderungen und beim Schließen.
 Offline gemachte Änderungen werden nachgeholt. Bei gleichzeitiger Änderung derselben Vokabel gewinnt die neuere.
 Hinweis: Ein geheimes Gist ist nicht öffentlich gelistet, aber jeder mit dem genauen Link könnte es lesen. Für Vokabeln unkritisch.
@@ -31,7 +31,7 @@ Standard ist das günstigste Modell (Haiku 5.5); unter Data lässt sich ein grö
 Braucht einen eigenen Claude API-Schlüssel: https://platform.claude.com/settings/keys
 Die API wird pro Nutzung abgerechnet, getrennt von einem Claude-Abo (Max- und Team-Pläne enthalten monatliches API-Guthaben).
 Grobe Kosten pro Import (ein Foto oder eine Seite Text): mit Haiku 5.5 deutlich unter einem Cent, mit Opus 5.5 wenige Cent.
-Schlüssel unter Data → "AI import" eintragen. Er bleibt auf dem Gerät und wird nicht synchronisiert oder exportiert,
+Schlüssel unter Data (Personen-Symbol oben rechts) → "AI import" eintragen. Er bleibt auf dem Gerät und wird nicht synchronisiert oder exportiert,
 also auf Laptop und Handy je einmal eintragen.
 
 ## Aussprache
@@ -44,3 +44,7 @@ Dateien ersetzen und in `sw.js` die Zeile `VERSION = 'vk-5'` hochzählen.
 
 ## Für Entwickler
 Quelle: `vokabel-app-src/app.html`. `python3 build.py` fügt das Anthropic SDK (1.12.0, MIT) ein und schreibt `vokabel-app/index.html`.
+
+## Übersetzung beim Hinzufügen
+Unter Add → "By hand" Englisch oder Deutsch tippen, das andere Feld wird automatisch übersetzt (kostenloser Dienst MyMemory, braucht Internet, etwa 5000 Zeichen pro Tag).
+Beim API-Key in der Anthropic Console "Somewhere else" (API key) wählen.
