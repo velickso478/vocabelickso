@@ -1034,7 +1034,7 @@ async function doImport(text,replace){
  if(!cl.length){$('#imMsg').textContent='No words found. Each line needs at least a word and a translation.';return}
  const pick=await askImportList(cl);if(!pick){$('#imMsg').textContent='Import cancelled.';return}if(!pick.keep)cl.forEach(c=>c.list=pick.list);
  if(replace){if(!await ask('Replace your words?',`${live().length} words will be deleted and replaced by ${cl.length} new ones.`,'Replace'))return;const gone=live();gone.forEach(c=>Object.assign(c,{del:true,a:'',b:'',note:''}));await save(gone)}
- const seen=new Set(live().map(c=>key(c.a)+'|'+norm(c.b)));const add=cl.filter(c=>{const k=key(c.a)+'|'+norm(c.b);if(seen.has(k))return false;seen.add(k);return true});
+ const seen=new Set(allLive().map(c=>pairOf(c)+'|'+key(c.a)+'|'+norm(c.b)));const add=cl.filter(c=>{const k=pairOf(c)+'|'+key(c.a)+'|'+norm(c.b);if(seen.has(k))return false;seen.add(k);return true});
  S.cards.push(...add);await save(add);
  if(r.cfg&&typeof r.cfg==='object'){const p={};for(const k of ['langA','codeA','langB','codeB','dir'])if(r.cfg[k]!=null)p[k]=str(r.cfg[k],40);if(r.cfg.newPerDay!=null)p.newPerDay=Math.min(200,Math.max(0,num(r.cfg.newPerDay,10)));await setCfg(p);fillCfg()}
  const skip=cl.length-add.length,where=pick.keep?'their lists from the file':pick.list?'“'+pick.list+'”':'no list';
@@ -1042,7 +1042,7 @@ async function doImport(text,replace){
  $('#okT').textContent=add.length?'Import successful':'Nothing new to import';$('#okP').textContent=`${add.length} ${add.length===1?'word':'words'} added to ${where}.${skip?` ${skip} ${skip===1?'was':'were'} already there and skipped.`:''}`;$('#okd').classList.add('on');$('#okY').focus()}
 $('#okY').onclick=()=>$('#okd').classList.remove('on');
 function askImportList(cl){return new Promise(res=>{const P=curPair(),fl=[...new Set(cl.map(c=>c.list).filter(Boolean))],cur=curList();let sel=fl.length?'@@keep':(cur||'');
- $('#imdT').innerHTML=`Import ${cl.length} ${cl.length===1?'word':'words'} <span class="fl">${flag(P.b)}${flag(P.l)}</span>`;$('#imdP').textContent='Into which list? They go into '+pairName(P)+' (switch with the flags at the top).';
+ $('#imdT').innerHTML=`Import ${cl.length} ${cl.length===1?'word':'words'} <span class="fl">${flag(P.b)}${flag(P.l)}</span>`;const cps=[...new Set(cl.map(pairOf))],multi=cps.length>1||cps[0]!==P.id;$('#imdP').textContent=multi?'This file has its own languages: '+cps.map(id=>{const q=pairs().find(x=>x.id===id)||mkPair(id);return pairName(q)}).join(', ')+'. Each word goes to its language (switch with the flags at the top).':'Into which list? They go into '+pairName(P)+' (switch with the flags at the top).';
  const opts=[...(fl.length?[['@@keep','Keep the lists from the file: '+fl.slice(0,4).join(', ')+(fl.length>4?' …':'')]]:[]),['','No list'],...lists().map(l=>[l,l])];
  const draw=()=>{$('#imdList').innerHTML=opts.map(([v,t])=>`<button data-il="${esc(v)}" aria-pressed="${v===sel&&!$('#imdNew').value.trim()}">${isSp(P)&&v&&v!=='@@keep'?flag('sp'):''}${esc(t)}</button>`).join('')};
  $('#imdNew').value='';draw();$('#imd').classList.add('on');
