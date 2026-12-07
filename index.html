@@ -109,7 +109,7 @@ code{overflow-wrap:anywhere}
 .ltab{display:flex;gap:8px;align-items:center;justify-content:flex-start;width:100%;margin-top:-2px;background:var(--soft);border:0;border-radius:0 0 12px 12px;padding:10px 18px;min-height:48px;font-weight:400}
 .ltab b{font-weight:700}
 #v-add h2,#v-add .seg,#v-add p,#v-add label{-webkit-user-select:none;user-select:none}
-.lsl{display:grid;gap:6px}.lsl button{justify-content:flex-start;width:100%}.lsl button[aria-pressed=true]{background:var(--blue);color:#fff;border-color:var(--blue)}
+.mrow{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line,rgba(255,255,255,.12))}.mrow b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}.mrow input{flex:1;min-width:0}.mrow button{min-height:36px;padding:4px 10px}.lsl{display:grid;gap:6px}.lsl button{justify-content:flex-start;width:100%}.lsl button[aria-pressed=true]{background:var(--blue);color:#fff;border-color:var(--blue)}
 summary{font-weight:650;cursor:pointer;min-height:28px}
 #wl li{grid-template-columns:auto minmax(0,1fr) minmax(0,1fr) auto}#wl .meta{grid-column:2/4}#wl .act{grid-column:4}
 .deck .bar{height:6px;border-radius:3px;background:#ffffff33;margin-top:10px;overflow:hidden}.deck .bar i{display:block;height:100%;background:var(--ok)}
@@ -222,6 +222,9 @@ table.ct{background:#fff}html.night table.ct{background:#1d1a17}#wl table.ct{bac
   <div style="flex:2 1 220px"><label for="q">Search</label><input id="q" type="search" placeholder="Word, translation or note"></div>
   <div style="flex:1 1 160px"><label for="ql">List</label><select id="ql"></select></div>
  </div>
+ <div class="row" style="margin:10px 0 12px"><button id="wManB" aria-expanded="false">Manage lists</button></div>
+ <div class="box" id="wMan" hidden style="margin-bottom:16px"><h3 style="margin:0 0 6px">Your lists</h3><div id="wManL"></div>
+  <div class="row" style="margin-top:12px"><div style="flex:1 1 180px"><label for="wManNew">New list</label><input id="wManNew" maxlength="80" placeholder="e.g. Unit 5"></div><button class="pri" id="wManAdd" style="align-self:end">Create</button></div></div>
  <div class="seg" role="group" aria-label="View"><button id="wmList" aria-pressed="true">List</button><button id="wmCards" aria-pressed="false">Cards</button></div>
  <div id="wListWrap">
  <div class="row" style="margin-top:10px"><button id="pickAll">Select all shown</button><button class="pri" id="pickLearn" hidden>Learn selected</button><button class="del" id="pickDel" hidden>Delete selected</button><button id="pickClr" hidden>Clear selection</button><button class="del" id="listDel" hidden>Delete this list</button><button id="unhideAll" hidden>Show all hidden words of this list again</button></div>
@@ -427,7 +430,8 @@ function mk(a,b,note,list,extra){const n=Date.now();return Object.assign({id:uid
 const ARTS=/^(to|the|a|an)\s+/;
 const norm=s=>String(s).toLowerCase().replace(/\([^)]*\)/g,'').replace(/[.!?¿¡"„“”«»]/g,'').replace(/[’`]/g,"'").replace(/\s+/g,' ').trim();
 const key=s=>norm(s).replace(ARTS,'');
-const lists=()=>[...new Set(live().map(c=>c.list).filter(Boolean))].sort((x,y)=>x.localeCompare(y));
+const xLists=()=>((S.meta.xlists||{})[curPid()]||[]),setX=a=>setMeta('xlists',Object.assign({},S.meta.xlists||{},{[curPid()]:a}));
+const lists=()=>[...new Set(live().map(c=>c.list).filter(Boolean).concat(xLists()))].sort((x,y)=>x.localeCompare(y));
 const listOpts=sel=>'<option value="">All lists</option>'+lists().map(l=>`<option${l===sel?' selected':''}>${esc(l)}</option>`).join('');
 
 /* ---------- toast and dialogs ---------- */
@@ -643,7 +647,7 @@ $('#v-quiz').addEventListener('click',e=>{const t=e.target.closest('button');if(
 $('#v-quiz').addEventListener('submit',e=>{e.preventDefault();if(Q.answered){Q.i++;Q.answered=null;return renderQuiz()}const v=$('#qI').value;if(!v.trim())return;const it=Q.items[Q.i];qAnswer(grade(v,side(it.c,it.d).a),v)});
 
 /* ---------- Words ---------- */
-let shown=150,editId=null;const pick=new Set();let wmode='list';const B={i:0,shown:false,ids:[]};
+let shown=150,editId=null;const pick=new Set();let wmode='list',manEdit=null;const B={i:0,shown:false,ids:[]};
 function renderBrowse(hits){const el=$('#wBrowse'),k=cfg(),d=k.dir==='ba'?'ba':'ab';
  if(!hits.length){el.innerHTML='<p class="st">No words match.</p>';return}
  const ids=hits.map(c=>c.id);if(ids.join()!==B.ids.join()){B.ids=ids;B.i=Math.min(B.i,ids.length-1)}
@@ -677,7 +681,7 @@ function renderWords(){
  const cards=wmode==='cards';$('#wListWrap').hidden=cards;$('#wBrowse').hidden=!cards;$('#wmList').setAttribute('aria-pressed',!cards);$('#wmCards').setAttribute('aria-pressed',cards);
  const hid=hits.filter(c=>c.hidden).length;
  $('#wCount').textContent=all.length?`${all.length} words${hits.length!==all.length?`, ${hits.length} shown`:''}${hid?`, ${hid} hidden`:''}`:'No words yet.';
- $('#unhideAll').hidden=!(fl&&hid);$('#listDel').hidden=!fl;if(fl)$('#listDel').textContent=`Delete list “${fl}”`;
+ if(!manEdit)renderMan();$('#unhideAll').hidden=!(fl&&hid);$('#listDel').hidden=!fl;if(fl)$('#listDel').textContent=`Delete list “${fl}”`;
  $('#wl').innerHTML=hits.slice(0,shown).map(c=>`<li class="${c.hidden?'off':''}"><input type="checkbox" data-p="${esc(c.id)}"${pick.has(c.id)?' checked':''} aria-label="Select ${esc(flat(c.a))}"><span class="w"><span class="fl">${esc(flat(c.a))}</span><span class="rc">${rich(c.a)}</span></span><span class="t"><span class="fl">${esc(flat(c.b))}</span><span class="rc">${rich(c.b)}</span></span>
   <span class="act">${canSpeak?`<button class="spk" data-s="${esc(c.id)}" aria-label="Play">${SPK}</button>`:''}<button data-e="${esc(c.id)}">Edit</button><button data-h="${esc(c.id)}">${c.hidden?'Show':'Hide'}</button><button class="del" data-d="${esc(c.id)}">Delete</button></span>
   <span class="meta">${c.list?`<span class="chip">${esc(c.list)}</span>`:''}${c.hidden?'Hidden · ':''}${esc(level(c))}${!isNew(c)&&!c.hidden?' · '+(isDue(c)?'due today':'next on '+new Date(c.due).toLocaleDateString()):''}${c.note?`<span class="fl"> · ${esc(flat(c.note))}</span><span class="rc">${rich(c.note)}</span>`:''}</span></li>`).join('');
@@ -699,7 +703,29 @@ $('#pickDel').onclick=async()=>{const cs=live().filter(c=>pick.has(c.id));if(!cs
  if(!await ask(`Delete ${cs.length} ${cs.length===1?'word':'words'}?`,`They are removed on all your devices. You can undo this right after.`,'Delete'))return;delCards(cs,cs.length+' words deleted.')};
 $('#listDel').onclick=async()=>{const fl=$('#ql').value;if(!fl)return;const cs=live().filter(c=>c.list===fl);
  if(!await ask(`Delete the list “${fl}”?`,`This deletes the list and all ${cs.length} ${cs.length===1?'word':'words'} in it, on all your devices. You can undo this right after.`,'Delete list'))return;
- if(curList()===fl)setLast('');$('#ql').value='';delCards(cs,`List “${fl}” deleted.`)};
+ setX(xLists().filter(x=>x!==fl));if(curList()===fl)setLast('');$('#ql').value='';delCards(cs,`List “${fl}” deleted.`)};
+function renderMan(){const W=$('#wMan');if(W.hidden)return;const ls=lists(),all=live();
+ $('#wManL').innerHTML=ls.length?ls.map(l=>{const n=all.filter(c=>c.list===l).length;return manEdit===l?`<div class="mrow"><input id="wManIn" value="${esc(l)}" maxlength="80" aria-label="New name"><button class="pri" data-mok="${esc(l)}">Save</button><button data-mno="1">Cancel</button></div>`:`<div class="mrow"><b>${esc(l)}</b><span class="mut small">${n} ${n===1?'word':'words'}</span><button data-mren="${esc(l)}">Rename</button><button class="del" data-mdel="${esc(l)}">Delete</button></div>`}).join(''):'<p class="mut small">No lists yet.</p>';
+ if(manEdit){const i=$('#wManIn');if(i){i.focus();i.select()}}}
+$('#wManB').onclick=()=>{const W=$('#wMan');W.hidden=!W.hidden;$('#wManB').setAttribute('aria-expanded',!W.hidden);manEdit=null;renderMan()};
+async function renameList(o,n){n=str(n,80);if(!n||n===o){manEdit=null;renderMan();return}
+ const ex=lists().includes(n);if(ex&&!await ask(`Merge into “${n}”?`,`A list called “${n}” already exists. The words of “${o}” will join it.`,'Merge'))return;
+ const cs=live().filter(c=>c.list===o);cs.forEach(c=>c.list=n);await save(cs);
+ setX(xLists().filter(x=>x!==o).concat(cs.length||ex?[]:[n]));if(curList()===o)setLast(n);
+ const res=Object.assign({},S.meta.results||{}),r0=res[o];if(r0&&!ex){res[n]=Object.assign({},r0,{t:r0.t+1});await setMeta('results',res)}
+ if($('#ql').value===o)$('#ql').value='';manEdit=null;renderAll();renderWords();renderMan();
+ toast(`Renamed to “${n}”.`,'Undo',async()=>{cs.forEach(c=>c.list=o);await save(cs);if(!cs.length)setX(xLists().filter(x=>x!==n).concat([o]));if(curList()===n)setLast(o);renderAll();renderWords();renderMan()})}
+$('#wManL').addEventListener('click',async e=>{const t=e.target.closest('button');if(!t)return;
+ if(t.dataset.mren!=null){manEdit=t.dataset.mren;renderMan()}
+ else if(t.dataset.mno){manEdit=null;renderMan()}
+ else if(t.dataset.mok!=null)renameList(t.dataset.mok,$('#wManIn').value);
+ else if(t.dataset.mdel!=null){const fl=t.dataset.mdel,cs=live().filter(c=>c.list===fl);
+  if(!await ask(`Delete the list “${fl}”?`,cs.length?`This deletes the list and all ${cs.length} ${cs.length===1?'word':'words'} in it, on all your devices. You can undo this right after.`:'The list is empty.','Delete list'))return;
+  setX(xLists().filter(x=>x!==fl));if(curList()===fl)setLast('');if($('#ql').value===fl)$('#ql').value='';
+  if(cs.length)delCards(cs,`List “${fl}” deleted.`);else{renderWords();toast(`List “${fl}” deleted.`)}renderAll();renderMan()}});
+$('#wManL').addEventListener('keydown',e=>{if(e.target.id!=='wManIn')return;if(e.key==='Enter'){e.preventDefault();renameList(manEdit,e.target.value)}else if(e.key==='Escape'){manEdit=null;renderMan()}});
+$('#wManAdd').onclick=()=>{const v=str($('#wManNew').value,80);if(!v)return;if(lists().includes(v)){toast(`“${v}” already exists.`);return}setX([...xLists(),v]);$('#wManNew').value='';renderWords();renderMan();toast(`List “${v}” created. Add words to it under Add.`)};
+$('#wManNew').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('#wManAdd').click()}});
 $('#pickAll').onclick=()=>{lastPick=-1;document.querySelectorAll('#wl [data-p]').forEach(x=>{x.checked=true;pick.add(x.dataset.p)});pickBar()};
 $('#pickClr').onclick=()=>{pick.clear();renderWords()};
 $('#pickLearn').onclick=()=>{const cards=live().filter(c=>pick.has(c.id));L.sel=cfg().dir;L.base=cards;location.hash='learn';startDeck(SEL,ord(cards))};
@@ -906,7 +932,7 @@ $('#f').addEventListener('submit',e=>{
 function openLists(){const cur=curList(),P=curPair();$('#lsT').innerHTML='Add words to <span class="fl">'+flag(P.b)+flag(P.l)+'</span>';$('#lsPair').innerHTML=pairs().map(p=>`<option value="${p.id}"${p.id===P.id?' selected':''}>${esc(pairName(p))}</option>`).join('');$('#lsList').innerHTML=['',...lists()].map(l=>`<button data-l="${esc(l)}" aria-pressed="${l===cur}">${l&&isSp(P)?flag('sp'):''}${l?esc(l):'No list'}<span class="mut small" style="margin-left:auto">${live().filter(c=>c.list===l).length}</span></button>`).join('');$('#lsd').classList.add('on')}
 $('#lTab').onclick=openLists;$('#lsX').onclick=()=>$('#lsd').classList.remove('on');
 $('#lsList').addEventListener('click',e=>{const t=e.target.closest('[data-l]');if(!t)return;setLast(t.dataset.l);fillCurList();$('#lsd').classList.remove('on')});
-$('#lsMake').onclick=()=>{const v=str($('#lsNew').value,80);if(!v)return;const pp=$('#lsPair').value;if(pp&&pp!==curPid())setPair(pp,true);setLast(v);$('#lsNew').value='';fillCurList();$('#lsd').classList.remove('on');toast('New list “'+v+'”: it appears once you add the first word.')};
+$('#lsMake').onclick=()=>{const v=str($('#lsNew').value,80);if(!v)return;const pp=$('#lsPair').value;if(pp&&pp!==curPid())setPair(pp,true);if(!lists().includes(v))setX([...xLists(),v]);setLast(v);$('#lsNew').value='';fillCurList();$('#lsd').classList.remove('on');toast('New list “'+v+'”: it appears once you add the first word.')};
 /* sub pages: by hand / with AI, tap or swipe */
 let amode='hand';
 function setAmode(m){const was=amode;amode=m;$('#addHand').hidden=m==='imp';$('#addAi').hidden=m!=='imp';
