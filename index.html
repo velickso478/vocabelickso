@@ -123,6 +123,7 @@ background-image:linear-gradient(#fff,#fff),repeating-linear-gradient(transparen
 .kk .q.long{font-size:21px!important;font-weight:650}.kk .q{font-size:32px;line-height:40px;font-weight:750;overflow-wrap:anywhere;margin:0;flex:1;position:relative;top:3px}
 .qrow{display:flex;align-items:flex-start;gap:10px}.kk .spk{height:36px;min-height:36px;width:36px;margin-top:2px}.kk .a .qrow{font:inherit}
 .spk{min-height:40px;width:40px;padding:0;border-radius:50%;border:0;background:transparent;color:var(--blue);flex:none}.spk:hover{background:#eef2fd}
+#wl .w,#wl .t{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;cursor:pointer}#wl .meta{display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}#wl li.open .w,#wl li.open .t,#wl li.open .meta{-webkit-line-clamp:unset;display:block}
 #wl .spk{width:40px;min-height:40px;padding:0;border:1.5px solid var(--line)}
 .kk .lang{font-size:15px;line-height:40px;color:var(--mut);position:relative;top:8px}
 .kk .a{margin-top:40px;font-size:26px;line-height:40px;font-weight:650;overflow-wrap:anywhere}.kk .a .qrow span{position:relative;top:5px}.kk .a .qrow span.long{font-size:19px;font-weight:550}
@@ -340,7 +341,7 @@ background-image:linear-gradient(#fff,#fff),repeating-linear-gradient(transparen
 <div class="dlg" id="ed"><div role="dialog" aria-modal="true" aria-labelledby="eT"><h3 id="eT" style="margin-top:0">Edit word</h3>
  <form id="ef" autocomplete="off"><div class="grid">
   <div><label for="ea" id="eaL">English</label><input id="ea" required maxlength="500" autocapitalize="off"></div>
-  <div><label for="eb" id="ebL">German</label><input id="eb" required maxlength="1500"></div>
+  <div><label for="eb" id="ebL">German</label><textarea id="eb" required maxlength="1500" rows="3"></textarea></div>
   <div><label for="en">Example or note</label><input id="en" maxlength="500"></div>
   <div><label for="el">List</label><input id="el" list="dl" maxlength="80"></div></div>
   <div class="row" style="justify-content:flex-end;margin-top:14px"><button type="button" id="eN">Cancel</button><button class="pri">Save</button></div></form></div></div>
@@ -680,6 +681,7 @@ let lastPick=-1;
 $('#wl').addEventListener('click',e=>{const t=e.target.closest('input[data-p]');if(!t)return;const all=[...document.querySelectorAll('#wl input[data-p]')],i=all.indexOf(t);
  if(e.shiftKey&&lastPick>=0&&lastPick<all.length&&i!==lastPick){const[a,b]=i<lastPick?[i,lastPick]:[lastPick,i];for(let j=a;j<=b;j++){all[j].checked=t.checked;t.checked?pick.add(all[j].dataset.p):pick.delete(all[j].dataset.p)}}
  lastPick=i;pickBar()});
+$('#wl').addEventListener('click',e=>{const tx=e.target.closest('.w,.t');if(tx)tx.closest('li').classList.toggle('open')});
 $('#wl').addEventListener('change',e=>{const id=e.target.dataset.p;if(id==null)return;e.target.checked?pick.add(id):pick.delete(id);pickBar()});
 function delCards(cs,msg){const snaps=cs.map(c=>JSON.stringify(c));cs.forEach(c=>{Object.assign(c,{del:true,a:'',b:'',note:''});pick.delete(c.id)});save(cs);renderWords();badge();
  toast(msg,'Undo',()=>{cs.forEach((c,i)=>Object.assign(c,JSON.parse(snaps[i]),{del:false}));save(cs);renderWords();badge()})}
