@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Vocabelickso</title>
 <meta name="theme-color" content="#1f3fa6">
+<script>try{if(localStorage.getItem("vb_night")==="1")document.documentElement.classList.add("night")}catch(e){}</script>
 <meta name="description" content="Learn vocabulary with swipe cards, spaced repetition, sync and AI import. Works offline.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
@@ -21,6 +22,20 @@
 :root,:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark;
 --bg:#0c1330;--ink:#e9ecfb;--mut:#a3abd3;--blue:#1f3fa6;--blue2:#22306b;--line:#2b3a78;
 --card:#18214a;--red:#e0362c;--soft:#131b40;--ok:#5fd39a;--warn:#ffc35a;--bad:#ff7b73;--grey:#9aa0bd}
+/* night mode: black and dark grey, warm white text, almost no blue */
+:root.night{--bg:#000;--ink:#f1e8da;--mut:#a3978a;--blue:#6e4a1f;--blue2:#2a241e;--line:#3a332b;--card:#151311;--red:#8e3a2c;--soft:#151311;--ok:#9cbf7a;--warn:#d9a45a;--bad:#d98366;--grey:#8c857c}
+.night header{background:#151311;color:var(--ink)}.night nav a{color:#cbbfae}.night #me{background:#ffffff14;color:var(--ink)}.night #me[aria-current],.night #inst{background:var(--ink);color:#151311}
+.night .deck{filter:saturate(.45) sepia(.35) brightness(.7)}
+.night .lk,.night .kk,.night .lk input,.night .lk textarea,.night .lk .big:not(.pri){background:#1b1917;color:var(--ink)}
+.night .kk{--line:#332d27;--mut:#a3978a;background-image:linear-gradient(#1b1917,#1b1917),repeating-linear-gradient(transparent 0 39px,var(--line) 39px 40px);box-shadow:0 0 0 1px #ffffff14}
+.night .lk input,.night .lk textarea{border-bottom-color:#3a332b}.night .lk .big:not(.pri){border-color:#3a332b}
+.night .lk label,.night .lk #fmsg,.night .lk #aiHint,.night .nt summary,.night .alt h4,.night .alt .gl,.night .alt .ex span{color:#a3978a}
+.night .lk .auto,.night .lk #aiHint b,.night .more,.night .alt .ch button,.night .alt .ex em,.night .spk{color:#e0a95e}
+.night .more,.night .alt{background:#24201c}.night .alt .ch button{background:#1b1917;border-color:#3a332b}.night .alt .ex{color:var(--ink);border-left-color:#3a332b}.night .spk:hover{background:#24201c}
+.night .pad .up{background:#3f6a35}.night .pad .down{background:#8e3a2c}.night .pad .left{background:#4a443d}
+.night :focus-visible{outline-color:#b07a35}
+@media (max-width:600px){.night nav{background:#1b1917;box-shadow:0 -1px 0 #3a332b}.night nav a[aria-current]{background:#2c2622;color:var(--ink)}.night nav a[aria-current]::after{background:#e0a95e}}
+.night header svg,.night header img{filter:sepia(1) saturate(.6) brightness(.85)}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 html{-webkit-text-size-adjust:100%;overscroll-behavior-y:none}
@@ -84,7 +99,7 @@ code{overflow-wrap:anywhere}
 .alt .ch button{min-height:36px;padding:2px 12px;font-size:15px;font-weight:600;background:#fff;color:#1f3fa6;border:1px solid #d3dbf1;border-radius:99px}.alt .ch button small{color:#7a819c;font-weight:500;margin-left:4px}
 .alt .ex{display:block;width:100%;text-align:left;background:transparent;border:0;border-left:3px solid #d3dbf1;border-radius:0;padding:2px 0 2px 10px;margin:8px 0 2px;min-height:0;font-size:14px;font-weight:400;font-style:italic;color:#222}.alt .ex span{display:block;font-style:normal;color:#59617f}.alt .ex em{display:block;font-style:normal;font-size:12px;color:#1f3fa6}
 .alt .src{font-size:11px;color:#8a90a8;margin:10px 0 0}
-.lk #fmsg{color:#59617f;min-height:20px;margin:0 0 6px}.lk #fmsg.dup{color:#b4232a;font-weight:600}
+.lk #aiHint{color:#59617f;margin:0 0 4px}.lk #aiHint b{color:#1f3fa6}.lk #fmsg{color:#59617f;min-height:20px;margin:0 0 6px}.lk #fmsg.dup{color:#b4232a;font-weight:600}
 .nt summary{color:#59617f;font-size:15px;font-weight:600;min-height:32px}
 .bigrow{display:grid;grid-template-columns:2fr 1fr;gap:10px;margin-top:14px}.big{min-height:58px;font-size:19px;border-radius:12px}
 .lk .big:not(.pri){background:#fff;color:#111;border-color:#d3dbf1}
@@ -208,17 +223,18 @@ background-image:linear-gradient(#fff,#fff),repeating-linear-gradient(transparen
 
 <section class="view" id="v-add">
  <h2>Add words</h2>
- <div class="seg" role="group" aria-label="How to add"><button id="amHand" aria-pressed="true">By hand</button><button id="amAi" aria-pressed="false">With AI</button></div>
+ <div class="seg" role="group" aria-label="How to add"><button id="amHand" aria-pressed="true">By hand</button><button id="amAi" aria-pressed="false">With AI</button><button id="amImp" aria-pressed="false">Import</button></div>
  <div id="addHand">
   <form id="f" class="lk" autocomplete="off">
-   <div class="fld"><label for="fa" id="la">English</label><div class="iw"><textarea id="fa" rows="1" maxlength="500" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done"></textarea><button type="button" class="more" id="moA" data-more="a" hidden aria-expanded="false" aria-controls="altA" aria-label="Show more translations and examples"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div><div class="alt" id="altA" hidden></div></div>
-   <div class="fld"><label for="fb" id="lb">German</label><div class="iw"><textarea id="fb" rows="1" maxlength="500" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done"></textarea><button type="button" class="more" id="moB" data-more="b" hidden aria-expanded="false" aria-controls="altB" aria-label="Show more translations and examples"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div><div class="alt" id="altB" hidden></div></div>
+   <div class="fld"><label for="fa" id="la">English</label><div class="iw"><textarea id="fa" rows="1" maxlength="500" lang="en" autocapitalize="off" autocorrect="on" spellcheck="true" enterkeyhint="done"></textarea><button type="button" class="more" id="moA" data-more="a" hidden aria-expanded="false" aria-controls="altA" aria-label="Show more translations and examples"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div><div class="alt" id="altA" hidden></div></div>
+   <div class="fld"><label for="fb" id="lb">German</label><div class="iw"><textarea id="fb" rows="1" maxlength="500" lang="de" autocapitalize="off" autocorrect="on" spellcheck="true" enterkeyhint="done"></textarea><button type="button" class="more" id="moB" data-more="b" hidden aria-expanded="false" aria-controls="altB" aria-label="Show more translations and examples"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div><div class="alt" id="altB" hidden></div></div>
+   <p class="small" id="aiHint" hidden></p>
    <p class="small" id="fmsg" aria-live="polite"></p>
    <details class="nt"><summary>Example or note</summary><input id="fn" maxlength="500" placeholder="e.g. She runs every morning." style="margin-top:6px"></details>
    <div class="bigrow"><button class="pri big" id="fAdd">Add</button><button type="button" class="big" id="fClr">Clear</button></div>
   </form>
   <button type="button" class="ltab" id="lTab"><span class="mut">List</span> <b id="curList"></b> <span aria-hidden="true">▾</span></button>
-  <p class="small mut" style="margin-top:14px">Type a word in English or German and it is translated into the other field right away, so you can also use this to look words up. Tap the arrow next to a translation for more meanings, word types and example sentences. Translations come from the free MyMemory service (or from Claude, if you switch that on under Data), alternatives and examples from Wiktionary; all need internet. Short sentences work too. Words you already have are found offline.</p>
+  <p class="small mut" style="margin-top:14px">Type a word in English or German and it is translated into the other field right away, so you can also use this to look words up. Tap the arrow next to a translation for more meanings, word types and example sentences. By hand uses the free MyMemory service, With AI uses Claude Haiku with your key; alternatives and examples come from Wiktionary. All need internet. Short sentences work too. Words you already have are found offline.</p>
  </div>
  <div id="addAi" hidden>
  <div class="box">
@@ -257,13 +273,16 @@ background-image:linear-gradient(#fff,#fff),repeating-linear-gradient(transparen
 
  <h3>AI import</h3>
  <div class="box">
-  <p class="small"><b>Only AI import costs money.</b> Learning, quiz, sync, pronunciation and importing JSON or CSV files are free. With Haiku a photo or a page of text costs a fraction of a cent. AI import uses your own Claude API key, billed by Anthropic per use, separately from a Claude subscription. Get a key at <a href="https://platform.claude.com/settings/keys" target="_blank" rel="noopener">platform.claude.com</a>. The key stays on this device and is never synced or exported.</p>
+  <p class="small"><b>Only the AI features cost money</b> (Add “With AI” and AI import). Learning, quiz, sync, pronunciation and importing JSON or CSV files are free. With Haiku a photo or a page of text costs a fraction of a cent. AI import uses your own Claude API key, billed by Anthropic per use, separately from a Claude subscription. Get a key at <a href="https://platform.claude.com/settings/keys" target="_blank" rel="noopener">platform.claude.com</a>. The key stays on this device and is never synced or exported.</p>
   <div class="grid">
    <div><label for="apiKey">Claude API key</label><input id="apiKey" type="password" autocomplete="off" spellcheck="false" placeholder="sk-ant-…"></div>
-   <div><label for="tSrc">Translation when adding by hand</label><select id="tSrc"><option value="free">Free (MyMemory and Wiktionary)</option><option value="claude">Claude Haiku with this key (better for sentences, about 0.01 cent each)</option></select></div>
+   
    <div><label for="aiModel">Model</label><select id="aiModel"><option value="claude-haiku-5-5">Claude Haiku 5.5 (cheapest, recommended)</option><option value="claude-sonnet-5-5">Claude Sonnet 5.5 (about 20 times the price)</option><option value="claude-opus-5-5">Claude Opus 5.5 (about 40 times the price)</option></select></div>
   </div>
  </div>
+
+ <h3>Display</h3>
+ <div class="box"><label class="inl"><input type="checkbox" id="night"> Night mode</label><p class="small mut" style="margin:6px 0 0">Black and dark grey with warm white text and almost no blue light, for learning in bed. Set on each device.</p></div>
 
  <h3>Languages</h3>
  <div class="grid">
@@ -728,7 +747,7 @@ async function translateClaude(text,from,to){const apiKey=sec('apiKey');if(!apiK
  if(r.stop_reason==='refusal')throw new Error('refused');
  const t=(r.content||[]).find(b=>b.type==='text');const j=JSON.parse(t?t.text:'{}');
  const out={main:String(j.translation||'').trim(),alts:(j.alternatives||[]).map(x=>String(x).trim()).filter(Boolean).slice(0,6),src:'claude'};tCache.set(k,out);return out}
-async function translate(text,from,to){if(cfg().tSrc==='claude'&&sec('apiKey')){try{return await translateClaude(text,from,to)}catch(e){console.warn('Claude translation failed, using MyMemory',e)}}
+async function translate(text,from,to){if(amode==='ai'&&sec('apiKey')){try{return await translateClaude(text,from,to)}catch(e){console.warn('Claude translation failed, using MyMemory',e)}}
  if(new TextEncoder().encode(text).length>500)throw new Error('too long');
  return translateMM(text,from,to)}
 async function translateMM(text,from,to){const k=from+'|'+to+'|'+norm(text);if(tCache.has(k))return tCache.get(k);
@@ -757,7 +776,7 @@ function grow(el){el.classList.toggle('long',el.value.length>40);el.style.height
 const growAll=()=>{grow($('#fa'));grow($('#fb'))};
 ['a','b'].forEach(side=>{const el=$(side==='a'?'#fa':'#fb'),other=side==='a'?'b':'a';
  el.addEventListener('input',()=>{F[side].user=!!el.value.trim();F[side].auto=false;el.classList.remove('auto');resetAlt(side);
-  if(!F[other].user){clearTimeout(tTimerA);const n=el.value.trim().split(/\s+/).length;tTimerA=setTimeout(()=>lookup(side),cfg().tSrc==='claude'?(n>3?1300:800):(n>3?1100:450))}else setMsg('')})});
+  if(!F[other].user){clearTimeout(tTimerA);const n=el.value.trim().split(/\s+/).length;tTimerA=setTimeout(()=>lookup(side),amode==='ai'?(n>3?1300:800):(n>3?1100:450))}else setMsg('')})});
 $('#f').addEventListener('click',e=>{const mo=e.target.closest('[data-more]');if(mo){const side=mo.dataset.more,open=altEl(side).hidden&&!!altEl(side).innerHTML;altEl(side).hidden=!open;mo.setAttribute('aria-expanded',String(open));return}
  const n=e.target.closest('[data-note]');if(n){$('#fn').value=n.dataset.note;$('#fn').closest('details').open=true;setMsg('Example added. Edit it if you like.');return}
  const t=e.target.closest('[data-alt]');if(!t)return;const side=t.dataset.alt,el=$(side==='a'?'#fa':'#fb');el.value=t.dataset.v;grow(el);el.classList.add('auto');F[side].user=false;F[side].auto=true;closeAlt(side);renderAlt(side)});
@@ -775,8 +794,12 @@ $('#lsList').addEventListener('click',e=>{const t=e.target.closest('[data-l]');i
 $('#lsMake').onclick=()=>{const v=str($('#lsNew').value,80);if(!v)return;setMeta('lastList',v);$('#lsNew').value='';fillCurList();$('#lsd').classList.remove('on');toast('New list “'+v+'”: it appears once you add the first word.')};
 /* sub pages: by hand / with AI, tap or swipe */
 let amode='hand';
-function setAmode(m){amode=m;$('#addHand').hidden=m!=='hand';$('#addAi').hidden=m!=='ai';$('#amHand').setAttribute('aria-pressed',m==='hand');$('#amAi').setAttribute('aria-pressed',m==='ai');if(m==='ai'){$('#aiNoKey').hidden=!!sec('apiKey');fillAiList()}}
-$('#amHand').onclick=()=>setAmode('hand');$('#amAi').onclick=()=>setAmode('ai');
+function setAmode(m){const was=amode;amode=m;$('#addHand').hidden=m==='imp';$('#addAi').hidden=m!=='imp';
+ $('#amHand').setAttribute('aria-pressed',m==='hand');$('#amAi').setAttribute('aria-pressed',m==='ai');$('#amImp').setAttribute('aria-pressed',m==='imp');
+ const h=$('#aiHint');h.hidden=m!=='ai';if(m==='ai')h.innerHTML=sec('apiKey')?'<b>Translated by Claude Haiku</b> with your API key, about 0.01 cent each. Better for sentences.':'Add your Claude API key under <a href="#data">Data</a> (person icon) to translate with Claude. Until then the free service is used.';
+ if(m==='imp'){$('#aiNoKey').hidden=!!sec('apiKey');fillAiList()}
+ if(m!=='imp'&&was!==m&&was!=='imp'){const src=F.a.user&&!F.b.user?'a':F.b.user&&!F.a.user?'b':'';if(src)lookup(src)}}
+$('#amHand').onclick=()=>setAmode('hand');$('#amAi').onclick=()=>setAmode('ai');$('#amImp').onclick=()=>setAmode('imp');
 
 /* ---------- Add with AI ---------- */
 let imgs=[],found=[];
@@ -917,13 +940,15 @@ $('#delA').onclick=async()=>{if(!await ask('Delete all data?','All words and you
  const all=live();all.forEach(c=>Object.assign(c,{del:true,a:'',b:'',note:''}));await save(all);toast('Everything deleted.');renderAll()};
 
 /* ---------- settings view ---------- */
-function fillCfg(){const k=cfg();$('#sA').value=k.langA;$('#sAc').value=k.codeA;$('#sB').value=k.langB;$('#sBc').value=k.codeB;$('#sN').value=k.newPerDay;$('#aiModel').value=k.aiModel;$('#tSrc').value=k.tSrc||'free';
+function fillCfg(){const k=cfg();$('#sA').value=k.langA;$('#sAc').value=k.codeA;$('#sB').value=k.langB;$('#sBc').value=k.codeB;$('#sN').value=k.newPerDay;$('#aiModel').value=k.aiModel;
  $('#sD').innerHTML=dirs().map(([x,t])=>`<option value="${x}"${x===k.dir?' selected':''}>${esc(t)}</option>`).join('');
  $('#apiKey').placeholder=sec('apiKey')?'Key saved ('+sec('apiKey').slice(0,10)+'…). Paste a new one to replace it.':'sk-ant-…'}
 [['sA','langA'],['sAc','codeA'],['sB','langB'],['sBc','codeB']].forEach(([id,k])=>$('#'+id).addEventListener('change',e=>{setCfg({[k]:str(e.target.value,40)||DEF[k]});fillCfg();renderAll()}));
 $('#sN').onchange=e=>{setCfg({newPerDay:Math.min(200,Math.max(0,Math.round(num(e.target.value,10))))});fillCfg()};
 $('#sD').onchange=e=>setCfg({dir:e.target.value});
-$('#aiModel').onchange=e=>setCfg({aiModel:e.target.value});$('#tSrc').onchange=e=>{setCfg({tSrc:e.target.value});tCache.clear();if(e.target.value==='claude'&&!sec('apiKey'))toast('Add your Claude API key above first. Until then the free service is used.')};
+$('#aiModel').onchange=e=>setCfg({aiModel:e.target.value});
+function setNight(on){document.documentElement.classList.toggle('night',on);try{localStorage.setItem('vb_night',on?'1':'0')}catch(e){}const m=document.querySelector('meta[name=theme-color]');if(m)m.content=on?'#151311':'#1f3fa6'}
+$('#night').checked=document.documentElement.classList.contains('night');setNight($('#night').checked);$('#night').onchange=e=>setNight(e.target.checked);
 $('#sV').onchange=e=>setCfg({voice:e.target.value});
 $('#sVt').onclick=()=>speak('The weather is lovely today, isn\'t it?',cfg().codeA);
 $('#apiKey').addEventListener('change',e=>{const v=e.target.value.trim();if(v){setSec('apiKey',v);e.target.value='';toast('API key saved on this device.');fillCfg();$('#aiNoKey').hidden=true}});
@@ -937,22 +962,22 @@ function route(){view=VIEWS.includes(location.hash.slice(1))?location.hash.slice
  document.querySelectorAll('nav a').forEach(a=>a.toggleAttribute('aria-current',a.dataset.v===view));$('#me').toggleAttribute('aria-current',view==='data');render()}
 function render(){badge();syncLabel($('#syncSt').textContent);
  if(view==='learn')renderLearn();else if(view==='quiz')renderQuiz();else if(view==='words')renderWords();
- else if(view==='add'){renderWords();$('#aiNoKey').hidden=!!sec('apiKey');fillAiList();fillCurList();setAmode(amode)}
+ else if(view==='add'){const k=cfg();$('#fa').lang=lc(k.codeA)||'en';$('#fb').lang=lc(k.codeB)||'de';renderWords();$('#aiNoKey').hidden=!!sec('apiKey');fillAiList();fillCurList();setAmode(amode)}
  else{fillCfg();fillInfo();fillSync();fillVoices()}}
 function renderAll(){if(!L.on)renderLearn();render()}
 addEventListener('hashchange',route);
-/* page-wide swipe: right = next page, left = previous, in a circle:
-   Add by hand > Add with AI > Learn > Words > Quiz > Add by hand.
+/* page-wide swipe, in a circle:
+   Add > Learn > Words > Quiz > Add (swipe left = next).
    Off while a Learn round, Words cards or a quiz is running. */
-const PAGES=[['add','hand'],['add','ai'],['learn'],['words'],['quiz']];
+const PAGES=[['add'],['learn'],['words'],['quiz']];
 function busy(){return view==='learn'&&L.on&&!!L.cur||view==='words'&&wmode==='cards'||view==='quiz'&&Q.on&&Q.i<Q.items.length}
-function pageStep(n){if(busy())return;let i=PAGES.findIndex(p=>p[0]===view&&(!p[1]||p[1]===amode));if(i<0)i=0;
+function pageStep(n){if(busy())return;let i=PAGES.findIndex(p=>p[0]===view);if(i<0)i=0;
  const t=PAGES[(i+n+PAGES.length)%PAGES.length];if(t[1])setAmode(t[1]);if(view!==t[0])location.hash=t[0]}
 {let sx=0,sy=0,on=false,swiped=false,st=0;
  const skip=t=>t.closest("input,textarea,select,.kk,.dlg,.prev,#thumbs,.alt,[contenteditable]");
  const start=(x,y,t)=>{on=!skip(t)&&!document.querySelector('.dlg.on')&&!busy();swiped=false;sx=x;sy=y;st=Date.now()};
  const end=(x,y)=>{if(!on)return;on=false;const dx=x-sx,dy=y-sy;
-  if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.5&&Date.now()-st<900&&!String(getSelection()||'')){swiped=true;setTimeout(()=>swiped=false,500);pageStep(dx>0?1:-1)}};
+  if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.5&&Date.now()-st<900&&!String(getSelection()||'')){swiped=true;setTimeout(()=>swiped=false,500);pageStep(dx<0?1:-1)}};
  document.addEventListener('touchstart',e=>{if(e.touches.length!==1){on=false;return}const p=e.touches[0];start(p.clientX,p.clientY,e.target)},{passive:true});
  document.addEventListener('touchend',e=>{const p=e.changedTouches[0];end(p.clientX,p.clientY)},{passive:true});
  document.addEventListener('touchcancel',()=>{on=false});

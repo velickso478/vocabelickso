@@ -49,4 +49,7 @@ Quelle: `vokabel-app-src/app.html`. `python3 build.py` fügt das Anthropic SDK (
 Unter Add → "By hand" Englisch oder Deutsch tippen, das andere Feld wird automatisch übersetzt (kostenloser Dienst MyMemory, braucht Internet, etwa 5000 Zeichen pro Tag). Der Pfeil neben der Übersetzung klappt weitere Bedeutungen nach Wortart und Beispielsätze aus Wiktionary auf (kostenlos). Antippen übernimmt eine Alternative bzw. einen Beispielsatz als Notiz.
 Beim API-Key in der Anthropic Console "Somewhere else" (API key) wählen.
 
-Auch kurze Sätze (bis etwa drei) gehen, die Felder wachsen mit. Unter Data → AI import lässt sich bei "Translation when adding by hand" Claude Haiku mit dem eigenen API-Key wählen: besser bei Sätzen, kostet etwa 0,01 Cent pro Übersetzung. DeepL geht nicht direkt aus der App (DeepL erlaubt keine Browser-Aufrufe, bräuchte einen eigenen Server).
+Auch kurze Sätze (bis etwa drei) gehen, die Felder wachsen mit. Der Reiter "With AI" unter Add übersetzt mit Claude Haiku und dem eigenen API-Key: besser bei Sätzen, kostet etwa 0,01 Cent pro Übersetzung. Der KI-Import aus Text und Fotos steht unter "Import". DeepL geht nicht direkt aus der App (DeepL erlaubt keine Browser-Aufrufe, bräuchte einen eigenen Server).
+
+## Nachtmodus
+Data (Personen-Symbol) → Display → Night mode: schwarz/dunkelgrau, warme weiße Schrift, kaum Blaulicht. Gilt pro Gerät.
