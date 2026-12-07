@@ -219,7 +219,7 @@ background-image:linear-gradient(#fff,#fff),repeating-linear-gradient(transparen
  </div>
  <div class="seg" role="group" aria-label="View"><button id="wmList" aria-pressed="true">List</button><button id="wmCards" aria-pressed="false">Cards</button></div>
  <div id="wListWrap">
- <div class="row" style="margin-top:10px"><button id="pickAll">Select all shown</button><button class="pri" id="pickLearn" hidden>Learn selected</button><button id="pickClr" hidden>Clear selection</button><button id="unhideAll" hidden>Show all hidden words of this list again</button></div>
+ <div class="row" style="margin-top:10px"><button id="pickAll">Select all shown</button><button class="pri" id="pickLearn" hidden>Learn selected</button><button class="del" id="pickDel" hidden>Delete selected</button><button id="pickClr" hidden>Clear selection</button><button class="del" id="listDel" hidden>Delete this list</button><button id="unhideAll" hidden>Show all hidden words of this list again</button></div>
  <ul class="list" id="wl"></ul>
  <p id="more" hidden><button id="moreB">Show more</button></p>
  </div>
@@ -666,18 +666,29 @@ function renderWords(){
  const cards=wmode==='cards';$('#wListWrap').hidden=cards;$('#wBrowse').hidden=!cards;$('#wmList').setAttribute('aria-pressed',!cards);$('#wmCards').setAttribute('aria-pressed',cards);
  const hid=hits.filter(c=>c.hidden).length;
  $('#wCount').textContent=all.length?`${all.length} words${hits.length!==all.length?`, ${hits.length} shown`:''}${hid?`, ${hid} hidden`:''}`:'No words yet.';
- $('#unhideAll').hidden=!(fl&&hid);
+ $('#unhideAll').hidden=!(fl&&hid);$('#listDel').hidden=!fl;if(fl)$('#listDel').textContent=`Delete list “${fl}”`;
  $('#wl').innerHTML=hits.slice(0,shown).map(c=>`<li class="${c.hidden?'off':''}"><input type="checkbox" data-p="${esc(c.id)}"${pick.has(c.id)?' checked':''} aria-label="Select ${esc(c.a)}"><span class="w">${esc(c.a)}</span><span class="t">${esc(c.b)}</span>
   <span class="act">${canSpeak?`<button class="spk" data-s="${esc(c.id)}" aria-label="Play">${SPK}</button>`:''}<button data-e="${esc(c.id)}">Edit</button><button data-h="${esc(c.id)}">${c.hidden?'Show':'Hide'}</button><button class="del" data-d="${esc(c.id)}">Delete</button></span>
   <span class="meta">${c.list?`<span class="chip">${esc(c.list)}</span>`:''}${c.hidden?'Hidden · ':''}${esc(level(c))}${!isNew(c)&&!c.hidden?' · '+(isDue(c)?'due today':'next on '+new Date(c.due).toLocaleDateString()):''}${c.note?' · '+esc(c.note):''}</span></li>`).join('');
  $('#more').hidden=hits.length<=shown;pickBar();
  if(cards)renderBrowse(hits);
 }
-function pickBar(){const n=[...pick].filter(id=>live().some(c=>c.id===id)).length;$('#pickLearn').hidden=$('#pickClr').hidden=!n;$('#pickLearn').textContent=`Learn ${n} selected`}
+function pickBar(){const n=[...pick].filter(id=>live().some(c=>c.id===id)).length;$('#pickLearn').hidden=$('#pickClr').hidden=$('#pickDel').hidden=!n;$('#pickLearn').textContent=`Learn ${n} selected`;$('#pickDel').textContent=`Delete ${n} selected`}
 $('#q').oninput=()=>{shown=150;renderWords()};$('#ql').onchange=()=>{shown=150;renderWords()};$('#moreB').onclick=()=>{shown+=300;renderWords()};
 $('#unhideAll').onclick=()=>{const fl=$('#ql').value,ch=live().filter(c=>c.list===fl&&c.hidden);ch.forEach(c=>c.hidden=false);save(ch);toast(ch.length+' words are back in the list.');renderWords()};
+let lastPick=-1;
+$('#wl').addEventListener('click',e=>{const t=e.target.closest('input[data-p]');if(!t)return;const all=[...document.querySelectorAll('#wl input[data-p]')],i=all.indexOf(t);
+ if(e.shiftKey&&lastPick>=0&&lastPick<all.length&&i!==lastPick){const[a,b]=i<lastPick?[i,lastPick]:[lastPick,i];for(let j=a;j<=b;j++){all[j].checked=t.checked;t.checked?pick.add(all[j].dataset.p):pick.delete(all[j].dataset.p)}}
+ lastPick=i;pickBar()});
 $('#wl').addEventListener('change',e=>{const id=e.target.dataset.p;if(id==null)return;e.target.checked?pick.add(id):pick.delete(id);pickBar()});
-$('#pickAll').onclick=()=>{document.querySelectorAll('#wl [data-p]').forEach(x=>{x.checked=true;pick.add(x.dataset.p)});pickBar()};
+function delCards(cs,msg){const snaps=cs.map(c=>JSON.stringify(c));cs.forEach(c=>{Object.assign(c,{del:true,a:'',b:'',note:''});pick.delete(c.id)});save(cs);renderWords();badge();
+ toast(msg,'Undo',()=>{cs.forEach((c,i)=>Object.assign(c,JSON.parse(snaps[i]),{del:false}));save(cs);renderWords();badge()})}
+$('#pickDel').onclick=async()=>{const cs=live().filter(c=>pick.has(c.id));if(!cs.length)return;
+ if(!await ask(`Delete ${cs.length} ${cs.length===1?'word':'words'}?`,`They are removed on all your devices. You can undo this right after.`,'Delete'))return;delCards(cs,cs.length+' words deleted.')};
+$('#listDel').onclick=async()=>{const fl=$('#ql').value;if(!fl)return;const cs=live().filter(c=>c.list===fl);
+ if(!await ask(`Delete the list “${fl}”?`,`This deletes the list and all ${cs.length} ${cs.length===1?'word':'words'} in it, on all your devices. You can undo this right after.`,'Delete list'))return;
+ if(curList()===fl)setLast('');$('#ql').value='';delCards(cs,`List “${fl}” deleted.`)};
+$('#pickAll').onclick=()=>{lastPick=-1;document.querySelectorAll('#wl [data-p]').forEach(x=>{x.checked=true;pick.add(x.dataset.p)});pickBar()};
 $('#pickClr').onclick=()=>{pick.clear();renderWords()};
 $('#pickLearn').onclick=()=>{const cards=live().filter(c=>pick.has(c.id));L.sel=cfg().dir;L.base=cards;location.hash='learn';startDeck(SEL,ord(cards))};
 $('#wl').addEventListener('click',e=>{
