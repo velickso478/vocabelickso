@@ -109,7 +109,7 @@ code{overflow-wrap:anywhere}
 .ltab{display:flex;gap:8px;align-items:center;justify-content:flex-start;width:100%;margin-top:-2px;background:var(--soft);border:0;border-radius:0 0 12px 12px;padding:10px 18px;min-height:48px;font-weight:400}
 .ltab b{font-weight:700}
 #v-add h2,#v-add .seg,#v-add p,#v-add label{-webkit-user-select:none;user-select:none}
-.mrow{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line,rgba(255,255,255,.12))}.mrow b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}.mrow input{flex:1;min-width:0}.mrow button{min-height:36px;padding:4px 10px}.lsl{display:grid;gap:6px}.lsl button{justify-content:flex-start;width:100%}.lsl button[aria-pressed=true]{background:var(--blue);color:#fff;border-color:var(--blue)}
+.mrow{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line,rgba(255,255,255,.12))}.mrow b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}.mrow input{flex:1;min-width:0}.mrow button{min-height:36px;padding:4px 10px}.lsl{display:grid;gap:6px}#fdup{display:grid;gap:6px;margin:-4px 0 12px}#fdup button{justify-content:flex-start;text-align:left;width:100%;min-height:40px;padding:6px 12px;gap:8px;font-weight:500;border-color:#e0a400;background:#fff6d6;color:#3a2c00}#fdup .ic{flex:none;width:22px;height:22px;border-radius:50%;background:#e0a400;color:#000;display:grid;place-items:center;font-weight:800;font-size:14px}#fdup b{font-weight:700}.lsl button{justify-content:flex-start;width:100%}.lsl button[aria-pressed=true]{background:var(--blue);color:#fff;border-color:var(--blue)}
 summary{font-weight:650;cursor:pointer;min-height:28px}
 #wl li{grid-template-columns:auto minmax(0,1fr) minmax(0,1fr) auto}#wl .meta{grid-column:2/4}#wl .act{grid-column:4}
 .deck .bar{height:6px;border-radius:3px;background:#ffffff33;margin-top:10px;overflow:hidden}.deck .bar i{display:block;height:100%;background:var(--ok)}
@@ -246,6 +246,7 @@ table.ct{background:#fff}html.night table.ct{background:#1d1a17}#wl table.ct{bac
    <div class="fld" id="fldB"><label for="fb" id="lb">German</label><div class="iw"><textarea id="fb" rows="1" maxlength="1500" lang="de" autocapitalize="off" autocorrect="on" spellcheck="true" enterkeyhint="done"></textarea><button type="button" class="more" id="moB" data-more="b" hidden aria-expanded="false" aria-controls="altB" aria-label="Show more translations and examples"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div><div class="alt" id="altB" hidden></div></div>
    <div class="fld" id="fldA"><label for="fa" id="la">English</label><div class="iw"><textarea id="fa" rows="1" maxlength="500" lang="en" autocapitalize="off" autocorrect="on" spellcheck="true" enterkeyhint="done"></textarea><button type="button" class="more" id="moA" data-more="a" hidden aria-expanded="false" aria-controls="altA" aria-label="Show more translations and examples"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div><div class="alt" id="altA" hidden></div></div>
    <p class="small" id="aiHint" hidden></p>
+   <div id="fdup" aria-live="polite" hidden></div>
    <p class="small" id="fmsg" aria-live="polite"></p>
    <details class="nt"><summary>Example or note</summary><input id="fn" maxlength="500" placeholder="e.g. She runs every morning." style="margin-top:6px"></details>
    <div class="bigrow"><button class="pri big" id="fAdd">Add</button><button type="button" class="big" id="fClr">Clear</button></div>
@@ -894,7 +895,7 @@ async function translateMM(text,from,to){const k=from+'|'+to+'|'+norm(text);if(t
 function firstDictWord(d){for(const g of d||[])for(const s of g.senses)if(s.words.length)return s.words[0].w;return''}
 function lookupSp(txt,my){const P=curPair(),lang=P.b;resetAlt('b');
  if(!txt){if(F.b.auto){$('#fb').value='';F.b.auto=false;growAll()}setMsg('');return}
- const own=live().find(c=>key(c.a)===key(txt));if(own){fillField('b',own.b,[]);setMsg(`Already in ${own.list?'“'+own.list+'”':'your box'}: ${own.a}`,true);return}
+ const own=live().find(c=>key(c.a)===key(txt));if(own){fillField('b',own.b,[]);setMsg('');dupLast='';dupCheck();return}
  if(!navigator.onLine){setMsg('Offline: type the explanation yourself.');return}
  const ai=amode==='ai',mo=moEl('b');let why='';mo.hidden=false;mo.classList.add('wait');setMsg(ai?'Asking Claude…':'Looking it up…');
  const pA=ai?explainClaude(txt,lang).catch(e=>{console.warn(e);why=aiErr(e);return null}):Promise.resolve(null),pD=defsWikt(txt,lang).catch(()=>null);
@@ -922,7 +923,7 @@ function lookup(from){const src=from==='a'?'#fa':'#fb',dst=from==='a'?'b':'a',tx
  const own=live().find(c=>from==='a'?key(c.a)===key(txt):norm(c.b).split(/\s*,\s*/).includes(norm(txt)));
  resetAlt(dst);
  if(!txt){if(F[dst].auto){$(dst==='a'?'#fa':'#fb').value='';F[dst].auto=false;growAll()}setMsg('');return}
- if(own){fillField(dst,from==='a'?own.b:own.a,[]);setMsg(`Already in ${own.list?'“'+own.list+'”':'your box'}: ${own.a} – ${own.b}`,true);
+ if(own){fillField(dst,from==='a'?own.b:own.a,[]);setMsg('');dupLast='';dupCheck();
   if(navigator.onLine)wikt(txt.replace(/^to\s+/i,''),lc(from==='a'?k.codeA:k.codeB),lc(from==='a'?k.codeB:k.codeA)).then(d=>{if(my===tSeq&&d){ALT[dst].dict=d;renderAlt(dst)}}).catch(()=>{});return}
  if(!navigator.onLine){setMsg('Offline: type the translation yourself.');return}
  setMsg('Translating…');const fl=lc(from==='a'?k.codeA:k.codeB),tl=lc(from==='a'?k.codeB:k.codeA),mo=moEl(dst);mo.hidden=false;mo.classList.add('wait');
@@ -941,6 +942,17 @@ const growAll=()=>{grow($('#fa'));grow($('#fb'))};
 $('#f').addEventListener('click',e=>{const mo=e.target.closest('[data-more]');if(mo){const side=mo.dataset.more,open=altEl(side).hidden&&!!altEl(side).innerHTML;altEl(side).hidden=!open;mo.setAttribute('aria-expanded',String(open));return}
  const n=e.target.closest('[data-note]');if(n){$('#fn').value=n.dataset.note;$('#fn').closest('details').open=true;setMsg('Example added. Edit it if you like.');return}
  const t=e.target.closest('[data-alt]');if(!t)return;const side=t.dataset.alt,el=$(side==='a'?'#fa':'#fb');el.value=t.dataset.v;grow(el);el.classList.add('auto');F[side].user=false;F[side].auto=true;closeAlt(side);renderAlt(side)});
+/* ---------- already-have hint in Add ---------- */
+let dupLast='';
+function dupCheck(){const A=$('#fa').value,Bv=$('#fb').value,sig=A+'\u0001'+Bv+'\u0001'+curPid();if(sig===dupLast)return;dupLast=sig;
+ const P=curPair(),ka=key(A),nb=norm(Bv),cur=curPid(),box=$('#fdup');
+ if((!ka||ka.length<2)&&(!nb||nb.length<2)||isSp(P)&&!ka){box.hidden=true;box.innerHTML='';return}
+ const hits=allLive().filter(c=>{const p=pairOf(c);return (ka&&ka.length>1&&p===cur&&key(c.a)===ka)||(!isSp(P)&&nb&&nb.length>1&&!p.startsWith('sp-')&&norm(c.b)===nb)}).slice(0,4);
+ if(!hits.length){box.hidden=true;box.innerHTML='';return}
+ box.innerHTML=hits.map(c=>{const p=pairOf(c),q=pairs().find(x=>x.id===p)||mkPair(p);return`<button type="button" data-dup="${esc(c.id)}"><span class="ic">!</span><span>Already in <b>${esc(c.list||'no list')}</b>${p!==cur?` (${esc(pairName(q))})`:''}: ${esc(flat(c.a))} – ${esc(flat(c.b).slice(0,60))}</span></button>`}).join('');box.hidden=false}
+$('#fdup').addEventListener('click',e=>{const t=e.target.closest('[data-dup]');if(!t)return;const c=allLive().find(x=>x.id===t.dataset.dup);if(!c)return;
+ if(pairOf(c)!==curPid())setPair(pairOf(c),true);location.hash='words';setTimeout(()=>{$('#ql').innerHTML=listOpts(c.list);$('#ql').value=c.list||'';$('#qf').value='';$('#q').value=flat(c.a);shown=150;renderWords()},50)});
+setInterval(()=>{if(!document.hidden&&$('#v-add').classList.contains('on'))dupCheck()},350);
 function clearHand(){$('#fa').value=$('#fb').value=$('#fn').value='';growAll();['a','b'].forEach(x=>{F[x].user=F[x].auto=false});resetAlt('a');resetAlt('b');$('#fa').classList.remove('auto');$('#fb').classList.remove('auto');setMsg('');tSeq++}
 $('#fClr').onclick=()=>{clearHand();$(isSp(curPair())?'#fa':'#fb').focus()};
 $('#f').addEventListener('submit',e=>{
