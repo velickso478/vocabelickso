@@ -222,6 +222,10 @@ table.ct{background:#fff}html.night table.ct{background:#1d1a17}#wl table.ct{bac
   <div style="flex:2 1 220px"><label for="q">Search</label><input id="q" type="search" placeholder="Word, translation or note"></div>
   <div style="flex:1 1 160px"><label for="ql">List</label><select id="ql"></select></div>
  </div>
+ <div class="row">
+  <div style="flex:1 1 160px"><label for="qs">Sort by</label><select id="qs"><option value="new">Latest added</option><option value="old">Oldest added</option><option value="az">A–Z</option><option value="za">Z–A</option><option value="wrong">Most often wrong</option><option value="weak">Weakest first</option><option value="strong">Best known first</option><option value="recent">Recently practised</option><option value="stale">Longest not practised</option></select></div>
+  <div style="flex:1 1 160px"><label for="qf">Show</label><select id="qf"><option value="">All words</option><option value="new">New (never learned)</option><option value="b1">Box 1</option><option value="b2">Box 2</option><option value="b3">Box 3</option><option value="b4">Box 4</option><option value="due">Due today</option><option value="wrong">Got wrong at least once</option><option value="note">With note</option><option value="hid">Hidden only</option></select></div>
+ </div>
  <div class="row" style="margin:10px 0 12px"><button id="wManB" aria-expanded="false">List manager</button></div>
  <div class="box" id="wMan" hidden style="margin-bottom:16px"><h3 style="margin:0 0 6px">Your lists</h3><div id="wManL"></div>
   <div class="row" style="margin-top:12px"><div style="flex:1 1 180px"><label for="wManNew">New list</label><input id="wManNew" maxlength="80" placeholder="e.g. Unit 5"></div><button class="pri" id="wManAdd" style="align-self:end">Create</button></div></div>
@@ -679,8 +683,8 @@ function renderWords(){
  const k=cfg(),P=curPair();$('#eaL').textContent=k.langA;$('#ebL').textContent=k.langB;$('#la').innerHTML=flag(P.l)+esc(k.langA);$('#lb').innerHTML=flag(P.b)+esc(k.langB);$('#f').classList.toggle('sp',isSp(P));
  $('#dl').innerHTML=lists().map(l=>`<option value="${esc(l)}">`).join('');
  const sel=$('#ql').value;$('#ql').innerHTML=listOpts(sel);
- const q=norm($('#q').value),fl=$('#ql').value,all=live();
- const hits=all.filter(c=>(!fl||c.list===fl)&&(!q||norm(c.a+' '+c.b+' '+c.note).includes(q))).sort((x,y)=>(x.hidden-y.hidden)||(y.created-x.created));
+ const q=norm($('#q').value),fl=$('#ql').value,all=live(),qs=$('#qs').value,qf=$('#qf').value;try{localStorage.setItem('vb_wsort',qs)}catch(e){}
+ const hits=all.filter(c=>(!fl||c.list===fl)&&(!q||norm(c.a+' '+c.b+' '+c.note).includes(q))).filter(c=>wShow(c,qf)).sort((x,y)=>(qf==='hid'?0:x.hidden-y.hidden)||wSort(x,y,qs)||(y.created-x.created));
  const cards=wmode==='cards';$('#wListWrap').hidden=cards;$('#wBrowse').hidden=!cards;$('#wmList').setAttribute('aria-pressed',!cards);$('#wmCards').setAttribute('aria-pressed',cards);
  const hid=hits.filter(c=>c.hidden).length;
  $('#wCount').textContent=all.length?`${all.length} words${hits.length!==all.length?`, ${hits.length} shown`:''}${hid?`, ${hid} hidden`:''}`:'No words yet.';
@@ -692,6 +696,12 @@ function renderWords(){
  if(cards)renderBrowse(hits);
 }
 function pickBar(){const n=[...pick].filter(id=>live().some(c=>c.id===id)).length;$('#pickLearn').hidden=$('#pickClr').hidden=$('#pickDel').hidden=$('#pickMove').hidden=!n;$('#pickMove').textContent=`Move ${n} to list`;$('#pickLearn').textContent=`Learn ${n} selected`;$('#pickDel').textContent=`Delete ${n} selected`}
+const wShow=(c,f)=>!f||(f==='new'?isNew(c):f[0]==='b'&&f.length===2?level(c)==='Box '+f[1]:f==='due'?!isNew(c)&&c.due<=Date.now():f==='wrong'?c.lapses>0:f==='note'?!!c.note:f==='hid'?c.hidden:true);
+const cmpT=(a,b)=>a.localeCompare(b,undefined,{sensitivity:'base',numeric:true});
+function wSort(x,y,s){switch(s){case 'old':return x.created-y.created;case 'az':return cmpT(x.a,y.a);case 'za':return cmpT(y.a,x.a);case 'wrong':return (y.lapses-x.lapses)||(x.interval-y.interval);
+ case 'weak':return (isNew(y)-isNew(x))||(x.interval-y.interval)||(y.lapses-x.lapses);case 'strong':return (isNew(x)-isNew(y))||(y.interval-x.interval);case 'recent':return (y.last||0)-(x.last||0);case 'stale':return (isNew(x)-isNew(y))||((x.last||0)-(y.last||0));default:return y.created-x.created}}
+try{const v=localStorage.getItem('vb_wsort');if(v)$('#qs').value=v}catch(e){}
+$('#qs').onchange=$('#qf').onchange=()=>{shown=150;renderWords()};
 $('#q').oninput=()=>{shown=150;renderWords()};$('#ql').onchange=()=>{shown=150;renderWords()};$('#moreB').onclick=()=>{shown+=300;renderWords()};
 $('#unhideAll').onclick=()=>{const fl=$('#ql').value,ch=live().filter(c=>c.list===fl&&c.hidden);ch.forEach(c=>c.hidden=false);save(ch);toast(ch.length+' words are back in the list.');renderWords()};
 let lastPick=-1;
