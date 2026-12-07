@@ -124,6 +124,10 @@ background-image:linear-gradient(#fff,#fff),repeating-linear-gradient(transparen
 .qrow{display:flex;align-items:flex-start;gap:10px}.kk .spk{height:36px;min-height:36px;width:36px;margin-top:2px}.kk .a .qrow{font:inherit}
 .spk{min-height:40px;width:40px;padding:0;border-radius:50%;border:0;background:transparent;color:var(--blue);flex:none}.spk:hover{background:#eef2fd}
 #wl .w,#wl .t{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;cursor:pointer}#wl .meta{display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}#wl li.open .w,#wl li.open .t,#wl li.open .meta{-webkit-line-clamp:unset;display:block}
+#wl .rc{display:none}#wl li.open .rc{display:block}#wl li.open .fl{display:none}
+table.ct{border-collapse:collapse;margin:6px 0;font-size:.8em;line-height:1.3;text-align:left}table.ct td,table.ct th{border:1px solid #c9d0e4;padding:3px 8px;vertical-align:top}table.ct th{background:#eef1fa;font-weight:700}
+table.ct{background:#fff}html.night table.ct{background:#1d1a17}#wl table.ct{background:transparent}
+.cl{margin:2px 0}#wl table.ct td,#wl table.ct th{border-color:var(--line)}#wl table.ct th{background:transparent}html.night table.ct td,html.night table.ct th{border-color:#4a4038}html.night table.ct th{background:#2a2420}
 #wl .spk{width:40px;min-height:40px;padding:0;border:1.5px solid var(--line)}
 .kk .lang{font-size:15px;line-height:40px;color:var(--mut);position:relative;top:8px}
 .kk .a{margin-top:40px;font-size:26px;line-height:40px;font-weight:650;overflow-wrap:anywhere}.kk .a .qrow span{position:relative;top:5px}.kk .a .qrow span.long{font-size:19px;font-weight:550}
@@ -356,6 +360,12 @@ const dayKey=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,9);
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const str=(v,n)=>typeof v==='string'||typeof v==='number'?String(v).trim().slice(0,n):'';
+const isSepRow=l=>/^[\s|:-]+$/.test(l)&&/-/.test(l);
+function rich(t){t=String(t||'');if(!/\n/.test(t)&&!/ \| .* \| /.test(t))return esc(t);
+ const L=t.split('\n');let h='',tb=[];const flush=()=>{if(!tb.length)return;const hd=tb.length>1&&isSepRow(tb[1]);const rows=tb.filter(l=>!isSepRow(l)),n=Math.max(...rows.map(l=>l.split('|').length));
+  h+='<table class="ct">'+rows.map((l,i)=>{const c=l.split('|').map(x=>x.trim());while(c.length<n)c.push('');const tg=hd&&i===0?'th':'td';return '<tr>'+c.map(x=>`<${tg}>${esc(x)}</${tg}>`).join('')+'</tr>'}).join('')+'</table>';tb=[]};
+ for(const l of L){if(l.includes('|')){tb.push(l);continue}flush();if(l.trim())h+=`<div class="cl">${esc(l)}</div>`}flush();return h}
+function flat(t){return String(t||'').split('\n').filter(l=>!isSepRow(l)&&l.trim()).map(l=>l.split('|').map(x=>x.trim()).filter(Boolean).join(' – ')).join(' · ')}
 const num=(v,d)=>Number.isFinite(+v)?+v:d;
 const ago=t=>{const s=(Date.now()-t)/1e3;return s<60?'just now':s<3600?Math.round(s/60)+' min ago':s<86400?Math.round(s/3600)+' h ago':new Date(t).toLocaleDateString()};
 
@@ -433,7 +443,7 @@ function voiceFor(lang){const vs=speechSynthesis.getVoices(),pre=(lang||'').slic
  const m=vs.filter(v=>v.lang.toLowerCase().replace('_','-').startsWith(pre));if(want){const w=m.find(v=>v.voiceURI===want);if(w&&(w.localService||navigator.onLine))return w}
  const sc=v=>(v.lang.replace('_','-')===lang?4:0)+(/natural|neural|enhanced|premium|siri/i.test(v.name)?3:0)+(/google/i.test(v.name)?2:0)+(!v.localService?(navigator.onLine?2:-9):0)+(/compact|eloquence/i.test(v.name)?-3:0);
  return m.sort((x,y)=>sc(y)-sc(x))[0]||null}
-function speak(text,lang){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang=lang||'';const v=voiceFor(lang);if(v)u.voice=v;u.rate=.95;speechSynthesis.speak(u)}catch(e){}}
+function speak(text,lang){try{speechSynthesis.cancel();text=flat(text).replace(/ – /g,', ').replace(/ · /g,'. ');const u=new SpeechSynthesisUtterance(text);u.lang=lang||'';const v=voiceFor(lang);if(v)u.voice=v;u.rate=.95;speechSynthesis.speak(u)}catch(e){}}
 try{speechSynthesis.getVoices();speechSynthesis.addEventListener('voiceschanged',()=>{if(view==='data')fillVoices()})}catch(e){}
 function fillVoices(){const sel=$('#sV');if(!sel)return;if(!canSpeak){sel.innerHTML='<option>Not available in this browser</option>';sel.disabled=true;return}
  const pre=cfg().codeA.slice(0,2).toLowerCase(),vs=speechSynthesis.getVoices().filter(v=>v.lang.toLowerCase().replace('_','-').startsWith(pre));
@@ -501,8 +511,8 @@ function renderLearn(){
   v.innerHTML=`<div class="row" style="justify-content:space-between;align-items:center"><h2 style="margin:0;font-size:24px">${esc(L.name)}</h2><div class="row"><button id="lUndo"${L.undo?'':' disabled'}>Undo</button><button id="lStop">Stop</button></div></div>
   <div class="prog"><i style="width:${Math.min(100,(L.r.up.length+L.r.down.length+L.r.left.length)/L.n*100)}%"></i></div>
   <div class="kk" id="kk" tabindex="0" aria-live="polite"><div class="tag"><span>${esc(level(c))}</span>${c.list?`<span>${esc(c.list)}</span>`:''}<span>${L.q.length+1} left</span></div>
-  <div class="lang">${esc(s.ql)}</div><div class="qrow"><div class="q${s.q.length>40?' long':''}">${esc(s.q)}</div>${canSpeak?`<button class="spk" data-say="q" aria-label="Play word">${SPK}</button>`:''}</div>
-  ${L.shown?`<div class="a"><div class="lang">${esc(s.al)}</div><div class="qrow"><span style="flex:1"${s.a.length>40?' class="long"':''}>${esc(s.a)}</span>${canSpeak?`<button class="spk" data-say="a" aria-label="Play answer">${SPK}</button>`:''}</div>${c.note?`<div class="note">${esc(c.note)}</div>`:''}</div>`:`<p class="hint">Tap to show the answer. Swipe when you are ready.</p>`}
+  <div class="lang">${esc(s.ql)}</div><div class="qrow"><div class="q${s.q.length>40?' long':''}">${rich(s.q)}</div>${canSpeak?`<button class="spk" data-say="q" aria-label="Play word">${SPK}</button>`:''}</div>
+  ${L.shown?`<div class="a"><div class="lang">${esc(s.al)}</div><div class="qrow"><div style="flex:1"${s.a.length>40?' class="long"':''}>${rich(s.a)}</div>${canSpeak?`<button class="spk" data-say="a" aria-label="Play answer">${SPK}</button>`:''}</div>${c.note?`<div class="note">${rich(c.note)}</div>`:''}</div>`:`<p class="hint">Tap to show the answer. Swipe when you are ready.</p>`}
   <div class="stamp" id="stamp"></div></div>
   <div class="pad"><button class="left" data-d="left">← Hide<small>skip from now on</small></button><button class="down" data-d="down">↓ Didn't know<small>shows in results</small></button><button class="up" data-d="up">↑ Knew it<small>next: ${esc(fmtIv(nextIv(c,2)))}</small></button><button class="right" data-d="right">→ Again soon<small>in 3 to 12 cards</small></button></div>
   <p class="mut small" style="margin-top:8px">Keyboard: space shows the answer, Enter or ↑ knew it, ↓ didn't know, → again soon, ← hide.</p>`;
@@ -512,8 +522,8 @@ function renderLearn(){
   const r=L.r,known=r.up.length,tot=known+r.down.length,p=tot?Math.round(known/tot*100):0;
   v.innerHTML=`<h2>${esc(L.name)}: ${known} of ${tot} known</h2><p class="mut">${tot?(p>=90?'Excellent.':p>=70?'Good work, a few to go.':'Keep at it, it gets easier every round.'):'No cards were answered.'}</p>
   <div class="score"><div style="--c:var(--ok)"><b>${known}</b><span>Knew it</span></div><div style="--c:var(--bad)"><b>${r.down.length}</b><span>Didn't know</span></div><div style="--c:var(--blue)"><b>${r.right}</b><span>Repeated</span></div><div style="--c:var(--grey)"><b>${r.left.length}</b><span>Hidden</span></div></div>
-  ${r.down.length?`<h3>Didn't know</h3><ul class="list">${r.down.map(c=>`<li><span class="w">${esc(c.a)}</span><span class="t">${esc(c.b)}</span></li>`).join('')}</ul>`:''}
-  ${r.left.length?`<h3>Hidden in this round</h3><p class="small mut">They stay greyed out under Words and you can show them again there.</p><ul class="list">${r.left.map(c=>`<li class="off"><span class="w">${esc(c.a)}</span><span class="t">${esc(c.b)}</span></li>`).join('')}</ul>`:''}
+  ${r.down.length?`<h3>Didn't know</h3><ul class="list">${r.down.map(c=>`<li><span class="w">${esc(flat(c.a))}</span><span class="t">${esc(flat(c.b))}</span></li>`).join('')}</ul>`:''}
+  ${r.left.length?`<h3>Hidden in this round</h3><p class="small mut">They stay greyed out under Words and you can show them again there.</p><ul class="list">${r.left.map(c=>`<li class="off"><span class="w">${esc(flat(c.a))}</span><span class="t">${esc(flat(c.b))}</span></li>`).join('')}</ul>`:''}
   <div class="row" style="margin-top:18px">${r.down.length?`<button class="pri" id="lRe">Learn the ${r.down.length} I didn't know</button>`:''}<button id="lAgain">Whole list again</button><button id="lUndo"${L.undo?'':' disabled'}>Undo last swipe</button><button id="lBack">Back to lists</button></div>`;
   return;
  }
@@ -606,15 +616,15 @@ function renderQuiz(){
   :`<div class="empty">${emptyPic}<p>No words to quiz yet.</p><a class="btn" href="#add">Add words</a></div>`}`;return}
  if(Q.i>=Q.items.length){const n=Q.items.length,p=Math.round(Q.right/n*100);
   v.innerHTML=`<h2>${Q.right} of ${n} correct</h2><p class="mut">${p>=90?'Excellent.':p>=60?'Solid, a bit more to go.':'Worth another round.'}</p><div class="prog"><i style="width:${p}%"></i></div>
-  ${Q.wrong.length?`<h3>Wrong answers</h3><ul class="list">${Q.wrong.map(c=>`<li><span class="w">${esc(c.a)}</span><span class="t">${esc(c.b)}</span></li>`).join('')}</ul>`:''}
+  ${Q.wrong.length?`<h3>Wrong answers</h3><ul class="list">${Q.wrong.map(c=>`<li><span class="w">${esc(flat(c.a))}</span><span class="t">${esc(flat(c.b))}</span></li>`).join('')}</ul>`:''}
   <div class="row" style="margin-top:18px">${Q.wrong.length?`<button class="pri" id="qRe">Quiz the wrong ones</button><button id="qBack">Send wrong ones to “Due today”</button>`:''}<button id="qEnd">New quiz</button></div>`;return}
  const it=Q.items[Q.i],s=side(it.c,it.d),A=Q.answered;
- const body=Q.mode==='mc'?`<div class="mc">${it.opts.map((o,i)=>`<button data-o="${i}" class="${A?(o===s.a?'right':(A.pick===i?'wrong':'')):''}"${A?' disabled':''}>${esc(o)}</button>`).join('')}</div>`
+ const body=Q.mode==='mc'?`<div class="mc">${it.opts.map((o,i)=>`<button data-o="${i}" class="${A?(o===s.a?'right':(A.pick===i?'wrong':'')):''}"${A?' disabled':''}>${esc(flat(o))}</button>`).join('')}</div>`
   :`<form id="qF" class="row" style="margin-top:16px" autocomplete="off"><div style="flex:3 1 220px"><label for="qI">${esc(s.al)}</label><input id="qI" autocapitalize="off" autocorrect="off" spellcheck="false" ${A?'disabled':''} value="${esc(A?A.val:'')}"></div><button class="pri" style="flex:1 1 120px">${A?'Next':'Check'}</button></form>`;
- const res=A?(A.g===2?`<div class="res ok">Correct.</div>`:A.g===1?`<div class="res mid">Almost: ${esc(s.a)}</div>`:`<div class="res bad">Correct answer: ${esc(s.a)}${Q.mode==='type'?` <button id="qOv" class="say" style="margin-left:8px">I was right</button>`:''}</div>`):'';
+ const res=A?(A.g===2?`<div class="res ok">Correct.</div>`:A.g===1?`<div class="res mid">Almost: ${rich(s.a)}</div>`:`<div class="res bad">Correct answer: ${rich(s.a)}${Q.mode==='type'?` <button id="qOv" class="say" style="margin-left:8px">I was right</button>`:''}</div>`):'';
  v.innerHTML=`<div class="row" style="justify-content:space-between;align-items:center"><h2 style="margin:0">Question ${Q.i+1} of ${Q.items.length}</h2><button id="qEnd">End</button></div>
  <div class="prog"><i style="width:${Q.i/Q.items.length*100}%"></i></div>
- <div class="kk qk"><div class="tag"><span>${Q.right} correct</span>${it.c.list?`<span>${esc(it.c.list)}</span>`:''}</div><div class="lang">${esc(s.ql)}</div><div class="q${s.q.length>40?' long':''}">${esc(s.q)}</div>${it.c.note&&A?`<div class="note">${esc(it.c.note)}</div>`:''}</div>
+ <div class="kk qk"><div class="tag"><span>${Q.right} correct</span>${it.c.list?`<span>${esc(it.c.list)}</span>`:''}</div><div class="lang">${esc(s.ql)}</div><div class="q${s.q.length>40?' long':''}">${rich(s.q)}</div>${it.c.note&&A?`<div class="note">${rich(it.c.note)}</div>`:''}</div>
  ${body}${res}${A&&Q.mode==='mc'?`<div class="row" style="margin-top:12px"><button class="pri" id="qNx">Next</button></div>`:''}`;
  const inp=$('#qI');if(inp&&!A)inp.focus();else{const n=$('#qNx')||$('#qF button');n&&n.focus()}
 }
@@ -640,8 +650,8 @@ function renderBrowse(hits){const el=$('#wBrowse'),k=cfg(),d=k.dir==='ba'?'ba':'
  const c=hits[B.i],s=side(c,d),open=k.browseShow||B.shown;
  el.innerHTML=`<div class="row" style="justify-content:space-between;align-items:center"><b>Card ${B.i+1} of ${hits.length}</b><div class="row" style="align-items:center"><label class="inl"><input type="checkbox" id="bShow"${k.browseShow?' checked':''}> Show answer right away</label><button id="bX" aria-label="Close cards" title="Close cards">✕</button></div></div>
  <div class="kk${c.hidden?' off':''}" id="bk"><div class="tag"><span>${esc(level(c))}${c.hidden?' · hidden':''}</span>${c.list?`<span>${esc(c.list)}</span>`:''}</div>
- <div class="lang">${esc(s.ql)}</div><div class="qrow"><div class="q${s.q.length>40?' long':''}">${esc(s.q)}</div>${canSpeak?`<button class="spk" data-bs="q" aria-label="Play word">${SPK}</button>`:''}</div>
- ${open?`<div class="a"><div class="lang">${esc(s.al)}</div><div class="qrow"><span style="flex:1"${s.a.length>40?' class="long"':''}>${esc(s.a)}</span>${canSpeak?`<button class="spk" data-bs="a" aria-label="Play answer">${SPK}</button>`:''}</div>${c.note?`<div class="note">${esc(c.note)}</div>`:''}</div>`:`<p class="hint">Tap to show the answer</p>`}</div>
+ <div class="lang">${esc(s.ql)}</div><div class="qrow"><div class="q${s.q.length>40?' long':''}">${rich(s.q)}</div>${canSpeak?`<button class="spk" data-bs="q" aria-label="Play word">${SPK}</button>`:''}</div>
+ ${open?`<div class="a"><div class="lang">${esc(s.al)}</div><div class="qrow"><div style="flex:1"${s.a.length>40?' class="long"':''}>${rich(s.a)}</div>${canSpeak?`<button class="spk" data-bs="a" aria-label="Play answer">${SPK}</button>`:''}</div>${c.note?`<div class="note">${rich(c.note)}</div>`:''}</div>`:`<p class="hint">Tap to show the answer</p>`}</div>
  <div class="pad" style="grid-template-columns:repeat(2,minmax(0,1fr))"><button class="right" id="bPrev"${B.i?'':' disabled'}>← Previous</button><button class="right" id="bNext"${B.i<hits.length-1?'':' disabled'}>Next →</button></div>
  <p class="mut small" style="margin-top:8px">Swipe left for the next card, right for the previous one. Browsing does not change your learning plan.</p>`;
  bindBrowse($('#bk'),hits.length)}
@@ -668,9 +678,9 @@ function renderWords(){
  const hid=hits.filter(c=>c.hidden).length;
  $('#wCount').textContent=all.length?`${all.length} words${hits.length!==all.length?`, ${hits.length} shown`:''}${hid?`, ${hid} hidden`:''}`:'No words yet.';
  $('#unhideAll').hidden=!(fl&&hid);$('#listDel').hidden=!fl;if(fl)$('#listDel').textContent=`Delete list “${fl}”`;
- $('#wl').innerHTML=hits.slice(0,shown).map(c=>`<li class="${c.hidden?'off':''}"><input type="checkbox" data-p="${esc(c.id)}"${pick.has(c.id)?' checked':''} aria-label="Select ${esc(c.a)}"><span class="w">${esc(c.a)}</span><span class="t">${esc(c.b)}</span>
+ $('#wl').innerHTML=hits.slice(0,shown).map(c=>`<li class="${c.hidden?'off':''}"><input type="checkbox" data-p="${esc(c.id)}"${pick.has(c.id)?' checked':''} aria-label="Select ${esc(flat(c.a))}"><span class="w"><span class="fl">${esc(flat(c.a))}</span><span class="rc">${rich(c.a)}</span></span><span class="t"><span class="fl">${esc(flat(c.b))}</span><span class="rc">${rich(c.b)}</span></span>
   <span class="act">${canSpeak?`<button class="spk" data-s="${esc(c.id)}" aria-label="Play">${SPK}</button>`:''}<button data-e="${esc(c.id)}">Edit</button><button data-h="${esc(c.id)}">${c.hidden?'Show':'Hide'}</button><button class="del" data-d="${esc(c.id)}">Delete</button></span>
-  <span class="meta">${c.list?`<span class="chip">${esc(c.list)}</span>`:''}${c.hidden?'Hidden · ':''}${esc(level(c))}${!isNew(c)&&!c.hidden?' · '+(isDue(c)?'due today':'next on '+new Date(c.due).toLocaleDateString()):''}${c.note?' · '+esc(c.note):''}</span></li>`).join('');
+  <span class="meta">${c.list?`<span class="chip">${esc(c.list)}</span>`:''}${c.hidden?'Hidden · ':''}${esc(level(c))}${!isNew(c)&&!c.hidden?' · '+(isDue(c)?'due today':'next on '+new Date(c.due).toLocaleDateString()):''}${c.note?`<span class="fl"> · ${esc(flat(c.note))}</span><span class="rc">${rich(c.note)}</span>`:''}</span></li>`).join('');
  $('#more').hidden=hits.length<=shown;pickBar();
  if(cards)renderBrowse(hits);
 }
