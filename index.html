@@ -222,12 +222,12 @@ table.ct{background:#fff}html.night table.ct{background:#1d1a17}#wl table.ct{bac
   <div style="flex:2 1 220px"><label for="q">Search</label><input id="q" type="search" placeholder="Word, translation or note"></div>
   <div style="flex:1 1 160px"><label for="ql">List</label><select id="ql"></select></div>
  </div>
- <div class="row" style="margin:10px 0 12px"><button id="wManB" aria-expanded="false">Manage lists</button></div>
+ <div class="row" style="margin:10px 0 12px"><button id="wManB" aria-expanded="false">List manager</button></div>
  <div class="box" id="wMan" hidden style="margin-bottom:16px"><h3 style="margin:0 0 6px">Your lists</h3><div id="wManL"></div>
   <div class="row" style="margin-top:12px"><div style="flex:1 1 180px"><label for="wManNew">New list</label><input id="wManNew" maxlength="80" placeholder="e.g. Unit 5"></div><button class="pri" id="wManAdd" style="align-self:end">Create</button></div></div>
  <div class="seg" role="group" aria-label="View"><button id="wmList" aria-pressed="true">List</button><button id="wmCards" aria-pressed="false">Cards</button></div>
  <div id="wListWrap">
- <div class="row" style="margin-top:10px"><button id="pickAll">Select all shown</button><button class="pri" id="pickLearn" hidden>Learn selected</button><button class="del" id="pickDel" hidden>Delete selected</button><button id="pickClr" hidden>Clear selection</button><button class="del" id="listDel" hidden>Delete this list</button><button id="unhideAll" hidden>Show all hidden words of this list again</button></div>
+ <div class="row" style="margin-top:10px"><button id="pickAll">Select all shown</button><button class="pri" id="pickLearn" hidden>Learn selected</button><button id="pickMove" hidden>Move to list</button><button class="del" id="pickDel" hidden>Delete selected</button><button id="pickClr" hidden>Clear selection</button><button id="unhideAll" hidden>Show all hidden words of this list again</button></div>
  <ul class="list" id="wl"></ul>
  <p id="more" hidden><button id="moreB">Show more</button></p>
  </div>
@@ -343,6 +343,9 @@ table.ct{background:#fff}html.night table.ct{background:#1d1a17}#wl table.ct{bac
  <div id="imdList" class="lsl"></div>
  <div class="row" style="margin-top:10px"><div style="flex:1 1 200px"><label for="imdNew">Or a new list</label><input id="imdNew" maxlength="80" placeholder="e.g. Unit 5"></div></div>
  <div class="row" style="justify-content:flex-end;margin-top:14px"><button id="imdN">Cancel</button><button class="pri" id="imdY">Import</button></div></div></div>
+<div class="dlg" id="mvd"><div role="dialog" aria-modal="true" aria-labelledby="mvdT"><h3 id="mvdT" style="margin-top:0">Move to list</h3><div id="mvdList" class="lsl"></div>
+ <div class="row" style="margin-top:10px"><div style="flex:1 1 200px"><label for="mvdNew">Or a new list</label><input id="mvdNew" maxlength="80" placeholder="e.g. Unit 5"></div></div>
+ <div class="row" style="justify-content:flex-end;margin-top:14px"><button id="mvdN">Cancel</button><button class="pri" id="mvdY">Move</button></div></div></div>
 <div class="dlg" id="okd"><div role="dialog" aria-modal="true" aria-labelledby="okT" style="text-align:center"><div class="okc"><svg viewBox="0 0 24 24" width="44" height="44" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></div><h3 id="okT" style="margin:12px 0 4px">Import successful</h3><p id="okP" style="margin:0 0 16px"></p><button class="pri" id="okY" style="min-width:120px">OK</button></div></div>
 <div class="dlg" id="dlg"><div role="dialog" aria-modal="true" aria-labelledby="dT"><h3 id="dT" style="margin-top:0"></h3><p id="dP"></p><div class="row" style="justify-content:flex-end"><button id="dN">Cancel</button><button class="del" id="dX" hidden></button><button class="pri" id="dY">OK</button></div></div></div>
 <div class="dlg" id="ed"><div role="dialog" aria-modal="true" aria-labelledby="eT"><h3 id="eT" style="margin-top:0">Edit word</h3>
@@ -681,14 +684,14 @@ function renderWords(){
  const cards=wmode==='cards';$('#wListWrap').hidden=cards;$('#wBrowse').hidden=!cards;$('#wmList').setAttribute('aria-pressed',!cards);$('#wmCards').setAttribute('aria-pressed',cards);
  const hid=hits.filter(c=>c.hidden).length;
  $('#wCount').textContent=all.length?`${all.length} words${hits.length!==all.length?`, ${hits.length} shown`:''}${hid?`, ${hid} hidden`:''}`:'No words yet.';
- if(!manEdit)renderMan();$('#unhideAll').hidden=!(fl&&hid);$('#listDel').hidden=!fl;if(fl)$('#listDel').textContent=`Delete list “${fl}”`;
+ if(!manEdit)renderMan();$('#unhideAll').hidden=!(fl&&hid);
  $('#wl').innerHTML=hits.slice(0,shown).map(c=>`<li class="${c.hidden?'off':''}"><input type="checkbox" data-p="${esc(c.id)}"${pick.has(c.id)?' checked':''} aria-label="Select ${esc(flat(c.a))}"><span class="w"><span class="fl">${esc(flat(c.a))}</span><span class="rc">${rich(c.a)}</span></span><span class="t"><span class="fl">${esc(flat(c.b))}</span><span class="rc">${rich(c.b)}</span></span>
   <span class="act">${canSpeak?`<button class="spk" data-s="${esc(c.id)}" aria-label="Play">${SPK}</button>`:''}<button data-e="${esc(c.id)}">Edit</button><button data-h="${esc(c.id)}">${c.hidden?'Show':'Hide'}</button><button class="del" data-d="${esc(c.id)}">Delete</button></span>
   <span class="meta">${c.list?`<span class="chip">${esc(c.list)}</span>`:''}${c.hidden?'Hidden · ':''}${esc(level(c))}${!isNew(c)&&!c.hidden?' · '+(isDue(c)?'due today':'next on '+new Date(c.due).toLocaleDateString()):''}${c.note?`<span class="fl"> · ${esc(flat(c.note))}</span><span class="rc">${rich(c.note)}</span>`:''}</span></li>`).join('');
  $('#more').hidden=hits.length<=shown;pickBar();
  if(cards)renderBrowse(hits);
 }
-function pickBar(){const n=[...pick].filter(id=>live().some(c=>c.id===id)).length;$('#pickLearn').hidden=$('#pickClr').hidden=$('#pickDel').hidden=!n;$('#pickLearn').textContent=`Learn ${n} selected`;$('#pickDel').textContent=`Delete ${n} selected`}
+function pickBar(){const n=[...pick].filter(id=>live().some(c=>c.id===id)).length;$('#pickLearn').hidden=$('#pickClr').hidden=$('#pickDel').hidden=$('#pickMove').hidden=!n;$('#pickMove').textContent=`Move ${n} to list`;$('#pickLearn').textContent=`Learn ${n} selected`;$('#pickDel').textContent=`Delete ${n} selected`}
 $('#q').oninput=()=>{shown=150;renderWords()};$('#ql').onchange=()=>{shown=150;renderWords()};$('#moreB').onclick=()=>{shown+=300;renderWords()};
 $('#unhideAll').onclick=()=>{const fl=$('#ql').value,ch=live().filter(c=>c.list===fl&&c.hidden);ch.forEach(c=>c.hidden=false);save(ch);toast(ch.length+' words are back in the list.');renderWords()};
 let lastPick=-1;
@@ -701,9 +704,6 @@ function delCards(cs,msg){const snaps=cs.map(c=>JSON.stringify(c));cs.forEach(c=
  toast(msg,'Undo',()=>{cs.forEach((c,i)=>Object.assign(c,JSON.parse(snaps[i]),{del:false}));save(cs);renderWords();badge()})}
 $('#pickDel').onclick=async()=>{const cs=live().filter(c=>pick.has(c.id));if(!cs.length)return;
  if(!await ask(`Delete ${cs.length} ${cs.length===1?'word':'words'}?`,`They are removed on all your devices. You can undo this right after.`,'Delete'))return;delCards(cs,cs.length+' words deleted.')};
-$('#listDel').onclick=async()=>{const fl=$('#ql').value;if(!fl)return;const cs=live().filter(c=>c.list===fl);
- if(!await ask(`Delete the list “${fl}”?`,`This deletes the list and all ${cs.length} ${cs.length===1?'word':'words'} in it, on all your devices. You can undo this right after.`,'Delete list'))return;
- setX(xLists().filter(x=>x!==fl));if(curList()===fl)setLast('');$('#ql').value='';delCards(cs,`List “${fl}” deleted.`)};
 function renderMan(){const W=$('#wMan');if(W.hidden)return;const ls=lists(),all=live();
  $('#wManL').innerHTML=ls.length?ls.map(l=>{const n=all.filter(c=>c.list===l).length;return manEdit===l?`<div class="mrow"><input id="wManIn" value="${esc(l)}" maxlength="80" aria-label="New name"><button class="pri" data-mok="${esc(l)}">Save</button><button data-mno="1">Cancel</button></div>`:`<div class="mrow"><b>${esc(l)}</b><span class="mut small">${n} ${n===1?'word':'words'}</span><button data-mren="${esc(l)}">Rename</button><button class="del" data-mdel="${esc(l)}">Delete</button></div>`}).join(''):'<p class="mut small">No lists yet.</p>';
  if(manEdit){const i=$('#wManIn');if(i){i.focus();i.select()}}}
@@ -726,6 +726,16 @@ $('#wManL').addEventListener('click',async e=>{const t=e.target.closest('button'
 $('#wManL').addEventListener('keydown',e=>{if(e.target.id!=='wManIn')return;if(e.key==='Enter'){e.preventDefault();renameList(manEdit,e.target.value)}else if(e.key==='Escape'){manEdit=null;renderMan()}});
 $('#wManAdd').onclick=()=>{const v=str($('#wManNew').value,80);if(!v)return;if(lists().includes(v)){toast(`“${v}” already exists.`);return}setX([...xLists(),v]);$('#wManNew').value='';renderWords();renderMan();toast(`List “${v}” created. Add words to it under Add.`)};
 $('#wManNew').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('#wManAdd').click()}});
+$('#pickMove').onclick=()=>{const cs=live().filter(c=>pick.has(c.id));if(!cs.length)return;const one=[...new Set(cs.map(c=>c.list))];let sel=null;
+ $('#mvdT').textContent=`Move ${cs.length} ${cs.length===1?'word':'words'} to`;$('#mvdNew').value='';
+ const draw=()=>{$('#mvdList').innerHTML=['',...lists()].map(l=>`<button data-mv="${esc(l)}" aria-pressed="${l===sel&&!$('#mvdNew').value.trim()}"${one.length===1&&one[0]===l?' disabled':''}>${l?esc(l):'No list'}<span class="mut small" style="margin-left:auto">${live().filter(c=>c.list===l).length}</span></button>`).join('')};
+ draw();$('#mvd').classList.add('on');
+ const close=()=>{$('#mvd').classList.remove('on');$('#mvdList').onclick=$('#mvdY').onclick=$('#mvdN').onclick=$('#mvdNew').oninput=null};
+ $('#mvdList').onclick=e=>{const t=e.target.closest('[data-mv]');if(!t||t.disabled)return;sel=t.dataset.mv;$('#mvdNew').value='';draw()};
+ $('#mvdNew').oninput=draw;$('#mvdN').onclick=close;
+ $('#mvdY').onclick=async()=>{const nw=str($('#mvdNew').value,80),to=nw||sel;if(to==null)return toast('Pick a list first.');close();
+  const old=cs.map(c=>c.list);cs.forEach(c=>c.list=to);await save(cs);setX(xLists().filter(x=>x!==to));pick.clear();renderAll();renderWords();
+  toast(`${cs.length} ${cs.length===1?'word':'words'} moved to ${to?'“'+to+'”':'no list'}.`,'Undo',async()=>{cs.forEach((c,i)=>c.list=old[i]);await save(cs);renderAll();renderWords()})}};
 $('#pickAll').onclick=()=>{lastPick=-1;document.querySelectorAll('#wl [data-p]').forEach(x=>{x.checked=true;pick.add(x.dataset.p)});pickBar()};
 $('#pickClr').onclick=()=>{pick.clear();renderWords()};
 $('#pickLearn').onclick=()=>{const cards=live().filter(c=>pick.has(c.id));L.sel=cfg().dir;L.base=cards;location.hash='learn';startDeck(SEL,ord(cards))};
