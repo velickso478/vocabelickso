@@ -109,7 +109,7 @@ code{overflow-wrap:anywhere}
 .ltab{display:flex;gap:8px;align-items:center;justify-content:flex-start;width:100%;margin-top:-2px;background:var(--soft);border:0;border-radius:0 0 12px 12px;padding:10px 18px;min-height:48px;font-weight:400}
 .ltab b{font-weight:700}
 #v-add h2,#v-add .seg,#v-add p,#v-add label{-webkit-user-select:none;user-select:none}
-.lsl{display:grid;gap:6px}.lsl button{justify-content:flex-start;width:100%}.lsl button[aria-pressed=true]{background:var(--blue);color:#fff;border-color:var(--blue)}
+.opairs{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0 14px}.opairs button{min-height:36px;padding:4px 10px;gap:6px}.opairs .fl svg{width:20px;height:14px}.lsl{display:grid;gap:6px}.lsl button{justify-content:flex-start;width:100%}.lsl button[aria-pressed=true]{background:var(--blue);color:#fff;border-color:var(--blue)}
 summary{font-weight:650;cursor:pointer;min-height:28px}
 #wl li{grid-template-columns:auto minmax(0,1fr) minmax(0,1fr) auto}#wl .meta{grid-column:2/4}#wl .act{grid-column:4}
 .deck .bar{height:6px;border-radius:3px;background:#ffffff33;margin-top:10px;overflow:hidden}.deck .bar i{display:block;height:100%;background:var(--ok)}
@@ -217,7 +217,7 @@ table.ct{background:#fff}html.night table.ct{background:#1d1a17}#wl table.ct{bac
 
 <section class="view" id="v-words">
  <h2>Words</h2>
- <p class="mut" id="wCount"></p>
+ <p class="mut" id="wCount"></p><div id="wOther"></div>
  <div class="row">
   <div style="flex:2 1 220px"><label for="q">Search</label><input id="q" type="search" placeholder="Word, translation or note"></div>
   <div style="flex:1 1 160px"><label for="ql">List</label><select id="ql"></select></div>
@@ -414,6 +414,7 @@ const setCfg=p=>setMeta('cfg',Object.assign(cfg(),p));
 const dirs=()=>{const c=cfg();return[['ab',c.langA+' → '+c.langB],['ba',c.langB+' → '+c.langA],['mix','Mixed']]};
 
 /* ---------- cards ---------- */
+function otherHtml(lead){const n={},cur=curPid();for(const c of allLive()){const p=pairOf(c);if(p!==cur)n[p]=(n[p]||0)+1}const o=pairs().filter(p=>n[p.id]);return o.length?`<div class="opairs"><span class="small mut">${lead||'More words in other languages:'}</span>${o.map(p=>`<button data-pp2="${p.id}"><span class="fl">${flag(p.b)}${flag(p.l)}</span>${esc(pairName(p))} <span class="mut small">${n[p.id]}</span></button>`).join('')}</div>`:''}
 const allLive=()=>S.cards.filter(c=>!c.del),live=()=>{const p=curPid();return S.cards.filter(c=>!c.del&&pairOf(c)===p)};
 const isNew=c=>!c.last;
 const isDue=c=>!c.del&&!c.hidden&&!isNew(c)&&c.due<t0()+DAY;
@@ -528,12 +529,12 @@ function renderLearn(){
   return;
  }
  const all=live(),res=S.meta.results||{},vis=all.filter(c=>!c.hidden),k=cfg();
- if(!all.length){v.innerHTML=`<div class="empty">${emptyPic}<p>Your box is empty. Add words by hand, from a photo or from text.</p><div class="row" style="justify-content:center"><a class="btn" href="#add">Add words</a><a class="btn" href="#data">Import or sync</a></div></div>`;return}
+ if(!all.length){v.innerHTML=otherHtml('Your words are in another language. Tap to switch:')+`<div class="empty">${emptyPic}<p>Your box is empty. Add words by hand, from a photo or from text.</p><div class="row" style="justify-content:center"><a class="btn" href="#add">Add words</a><a class="btn" href="#data">Import or sync</a></div></div>`;return}
  const due=vis.filter(isDue).length,nw=Math.min(vis.filter(isNew).length,newLeft());
  const counts=[0,0,0,0,0];vis.forEach(c=>counts[boxOf(c)]++);const mx=Math.max(1,...counts);
  const decks=[[DUE,due+nw,`${due} to review, ${nw} new`],[ALL,vis.length,`${vis.length} words`]].concat(lists().map(l=>{const n=vis.filter(c=>c.list===l).length,h=all.filter(c=>c.list===l&&c.hidden).length;return[l,n,`${n} words${h?`, ${h} hidden`:''}`]}));
  const ss=S.meta.session;
- v.innerHTML=`${ss?`<div class="box" style="margin-bottom:18px;border-left:5px solid var(--red)"><b>Unfinished round: ${esc(ss.name)}</b><p class="small mut" style="margin:4px 0 10px">${ss.q.length} cards left, ${ss.r.up.length+ss.r.down.length} answered, ${esc(ago(ss.t))}</p><div class="row"><button class="pri" id="lResume">Continue</button><button id="lDrop">Stop this round</button></div></div>`:''}
+ v.innerHTML=otherHtml()+`${ss?`<div class="box" style="margin-bottom:18px;border-left:5px solid var(--red)"><b>Unfinished round: ${esc(ss.name)}</b><p class="small mut" style="margin:4px 0 10px">${ss.q.length} cards left, ${ss.r.up.length+ss.r.down.length} answered, ${esc(ago(ss.t))}</p><div class="row"><button class="pri" id="lResume">Continue</button><button id="lDrop">Stop this round</button></div></div>`:''}
  <h2>${due+nw?`${due+nw} words are waiting for you today`:'Pick what you want to learn'}</h2>
  <div class="row" style="margin-top:12px"><div style="flex:1 1 200px"><label for="lDir">Direction</label><select id="lDir">${dirs().map(([x,t])=>`<option value="${x}"${x===k.dir?' selected':''}>${esc(t)}</option>`).join('')}</select></div>
  <div style="flex:1 1 200px"><label for="lOrd">Order</label><select id="lOrd">${ORDERS.map(([x,t])=>`<option value="${x}"${x===k.order?' selected':''}>${esc(t)}</option>`).join('')}</select></div>
@@ -677,7 +678,7 @@ function renderWords(){
  const cards=wmode==='cards';$('#wListWrap').hidden=cards;$('#wBrowse').hidden=!cards;$('#wmList').setAttribute('aria-pressed',!cards);$('#wmCards').setAttribute('aria-pressed',cards);
  const hid=hits.filter(c=>c.hidden).length;
  $('#wCount').textContent=all.length?`${all.length} words${hits.length!==all.length?`, ${hits.length} shown`:''}${hid?`, ${hid} hidden`:''}`:'No words yet.';
- $('#unhideAll').hidden=!(fl&&hid);$('#listDel').hidden=!fl;if(fl)$('#listDel').textContent=`Delete list “${fl}”`;
+ $('#wOther').innerHTML=otherHtml();$('#unhideAll').hidden=!(fl&&hid);$('#listDel').hidden=!fl;if(fl)$('#listDel').textContent=`Delete list “${fl}”`;
  $('#wl').innerHTML=hits.slice(0,shown).map(c=>`<li class="${c.hidden?'off':''}"><input type="checkbox" data-p="${esc(c.id)}"${pick.has(c.id)?' checked':''} aria-label="Select ${esc(flat(c.a))}"><span class="w"><span class="fl">${esc(flat(c.a))}</span><span class="rc">${rich(c.a)}</span></span><span class="t"><span class="fl">${esc(flat(c.b))}</span><span class="rc">${rich(c.b)}</span></span>
   <span class="act">${canSpeak?`<button class="spk" data-s="${esc(c.id)}" aria-label="Play">${SPK}</button>`:''}<button data-e="${esc(c.id)}">Edit</button><button data-h="${esc(c.id)}">${c.hidden?'Show':'Hide'}</button><button class="del" data-d="${esc(c.id)}">Delete</button></span>
   <span class="meta">${c.list?`<span class="chip">${esc(c.list)}</span>`:''}${c.hidden?'Hidden · ':''}${esc(level(c))}${!isNew(c)&&!c.hidden?' · '+(isDue(c)?'due today':'next on '+new Date(c.due).toLocaleDateString()):''}${c.note?`<span class="fl"> · ${esc(flat(c.note))}</span><span class="rc">${rich(c.note)}</span>`:''}</span></li>`).join('');
@@ -1034,15 +1035,16 @@ async function doImport(text,replace){
  if(!cl.length){$('#imMsg').textContent='No words found. Each line needs at least a word and a translation.';return}
  const pick=await askImportList(cl);if(!pick){$('#imMsg').textContent='Import cancelled.';return}if(!pick.keep)cl.forEach(c=>c.list=pick.list);
  if(replace){if(!await ask('Replace your words?',`${live().length} words will be deleted and replaced by ${cl.length} new ones.`,'Replace'))return;const gone=live();gone.forEach(c=>Object.assign(c,{del:true,a:'',b:'',note:''}));await save(gone)}
- const seen=new Set(live().map(c=>key(c.a)+'|'+norm(c.b)));const add=cl.filter(c=>{const k=key(c.a)+'|'+norm(c.b);if(seen.has(k))return false;seen.add(k);return true});
- S.cards.push(...add);await save(add);
+ const seen=new Set(allLive().map(c=>pairOf(c)+'|'+key(c.a)+'|'+norm(c.b)));const add=cl.filter(c=>{const k=pairOf(c)+'|'+key(c.a)+'|'+norm(c.b);if(seen.has(k))return false;seen.add(k);return true});
+ S.cards.push(...add);await save(add);const byP={};for(const c of add){const p=pairOf(c);byP[p]=(byP[p]||0)+1}const multiP=Object.keys(byP).length>1||(add.length&&!byP[curPid()]);
  if(r.cfg&&typeof r.cfg==='object'){const p={};for(const k of ['langA','codeA','langB','codeB','dir'])if(r.cfg[k]!=null)p[k]=str(r.cfg[k],40);if(r.cfg.newPerDay!=null)p.newPerDay=Math.min(200,Math.max(0,num(r.cfg.newPerDay,10)));await setCfg(p);fillCfg()}
  const skip=cl.length-add.length,where=pick.keep?'their lists from the file':pick.list?'“'+pick.list+'”':'no list';
  $('#imMsg').textContent=`${add.length} words imported${skip?`, ${skip} duplicates skipped`:''}.`;$('#imT').value='';if(!pick.keep&&pick.list)setLast(pick.list);renderAll();
- $('#okT').textContent=add.length?'Import successful':'Nothing new to import';$('#okP').textContent=`${add.length} ${add.length===1?'word':'words'} added to ${where}.${skip?` ${skip} ${skip===1?'was':'were'} already there and skipped.`:''}`;$('#okd').classList.add('on');$('#okY').focus()}
+ $('#okT').textContent=add.length?'Import successful':'Nothing new to import';$('#okP').textContent=`${add.length} ${add.length===1?'word':'words'} added to ${where}.${skip?` ${skip} ${skip===1?'was':'were'} already there and skipped.`:''}`;if(multiP){const P=pairs();$('#okP').innerHTML=esc($('#okP').textContent)+'<br>Each language has its own words. Tap one to open it:'+'<div class="opairs" style="justify-content:center;margin-top:10px">'+Object.keys(byP).map(id=>{const q=P.find(x=>x.id===id)||mkPair(id);return`<button data-pp2="${id}"${id===curPid()?' aria-pressed="true"':''}><span class="fl">${flag(q.b)}${flag(q.l)}</span>${esc(pairName(q))} <span class="mut small">${byP[id]}</span></button>`}).join('')+'</div>'}$('#okd').classList.add('on');$('#okY').focus()}
 $('#okY').onclick=()=>$('#okd').classList.remove('on');
+document.addEventListener('click',e=>{const t=e.target.closest('[data-pp2]');if(!t)return;$('#okd').classList.remove('on');if(t.dataset.pp2!==curPid())setPair(t.dataset.pp2)});
 function askImportList(cl){return new Promise(res=>{const P=curPair(),fl=[...new Set(cl.map(c=>c.list).filter(Boolean))],cur=curList();let sel=fl.length?'@@keep':(cur||'');
- $('#imdT').innerHTML=`Import ${cl.length} ${cl.length===1?'word':'words'} <span class="fl">${flag(P.b)}${flag(P.l)}</span>`;$('#imdP').textContent='Into which list? They go into '+pairName(P)+' (switch with the flags at the top).';
+ $('#imdT').innerHTML=`Import ${cl.length} ${cl.length===1?'word':'words'} <span class="fl">${flag(P.b)}${flag(P.l)}</span>`;const cps=[...new Set(cl.map(pairOf))],multi=cps.length>1||cps[0]!==P.id;$('#imdP').textContent=multi?'This file has its own languages: '+cps.map(id=>{const q=pairs().find(x=>x.id===id)||mkPair(id);return pairName(q)}).join(', ')+'. Each word goes to its language (switch with the flags at the top).':'Into which list? They go into '+pairName(P)+' (switch with the flags at the top).';
  const opts=[...(fl.length?[['@@keep','Keep the lists from the file: '+fl.slice(0,4).join(', ')+(fl.length>4?' …':'')]]:[]),['','No list'],...lists().map(l=>[l,l])];
  const draw=()=>{$('#imdList').innerHTML=opts.map(([v,t])=>`<button data-il="${esc(v)}" aria-pressed="${v===sel&&!$('#imdNew').value.trim()}">${isSp(P)&&v&&v!=='@@keep'?flag('sp'):''}${esc(t)}</button>`).join('')};
  $('#imdNew').value='';draw();$('#imd').classList.add('on');
