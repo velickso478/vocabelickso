@@ -56,3 +56,6 @@ Data (Personen-Symbol) → Display → Night mode: schwarz/dunkelgrau, warme wei
 
 ## Sprachen
 Das Flaggen-Symbol oben rechts zeigt das aktive Sprachpaar (z. B. Deutsch–Englisch). Antippen: Paar wechseln oder neues Paar anlegen. Jedes Paar hat eigene Wörter und Listen. Deutsch steht immer oben; Paare ohne Deutsch bekommen Englisch oben. Neue Listen fragen nach dem Sprachpaar. Hinweis: Das aktive Paar wird nicht zwischen Geräten synchronisiert, die Wörter schon.
+
+## Special (Fachbegriffe)
+Im Flaggen-Menü gibt es "Special · German" und "Special · English" (Doktorhut-Symbol): Begriff oben, Erklärung darunter. By hand holt eine kostenlose Erklärung aus Wiktionary, With AI lässt Claude Haiku erklären (ca. 0,01 Cent). Import findet Fachbegriffe in Text oder Fotos.

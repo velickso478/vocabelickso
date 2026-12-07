@@ -89,6 +89,7 @@ code{overflow-wrap:anywhere}
 .fach i{display:block;height:6px;border-radius:3px;background:var(--blue2);margin-top:8px;overflow:hidden}.fach i::after{content:"";display:block;height:100%;width:var(--w);background:var(--blue)}
 .seg{display:inline-flex;background:var(--soft);border-radius:12px;padding:4px;gap:4px;margin:4px 0 14px}.seg button{border:0;background:transparent;min-height:40px}.seg button[aria-pressed=true]{background:var(--blue);color:#fff}
 .lk{background:#fff;color:#111;border-radius:10px;padding:18px clamp(16px,4vw,28px) 20px;box-shadow:0 14px 30px -18px #000;position:relative;border-top:6px solid var(--red)}
+.lk#f{display:flex;flex-direction:column}#f>*{order:5}#f>#fldB{order:1}#f>#fldA{order:2}#f.sp>#fldA{order:1}#f.sp>#fldB{order:2}#f.sp #fb{font-size:19px;font-weight:500}
 .lk label{color:#59617f;font-size:15px}.lk .fld{margin-bottom:14px}
 .lk textarea{resize:none;overflow:hidden;line-height:1.25;font-family:inherit}.lk input,.lk textarea{background:#fff;color:#111;border:0;border-bottom:2px solid #d3dbf1;border-radius:0;font-size:26px;font-weight:700;padding:6px 2px;min-height:52px}
 .lk textarea.long{font-size:19px;font-weight:600}.lk textarea:focus,.lk input:focus{outline:0;border-bottom-color:var(--blue)}.lk #fn{font-size:17px;font-weight:400;min-height:44px}
@@ -98,7 +99,7 @@ code{overflow-wrap:anywhere}
 .alt{margin-top:8px;background:#f4f6fd;border-radius:12px;padding:6px 12px 12px;max-height:55vh;overflow:auto;-webkit-overflow-scrolling:touch}
 .alt h4{margin:10px 0 4px;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#59617f}.alt h4 small{text-transform:none;letter-spacing:0;font-weight:500}
 .alt .gl{font-size:13px;color:#59617f;margin:8px 0 4px}.alt .ch{display:flex;flex-wrap:wrap;gap:6px}
-.alt .ch button{min-height:36px;padding:2px 12px;font-size:15px;font-weight:600;background:#fff;color:#1f3fa6;border:1px solid #d3dbf1;border-radius:99px}.alt .ch button small{color:#7a819c;font-weight:500;margin-left:4px}
+.alt .ch button{white-space:normal;text-align:left;height:auto;min-height:36px;padding:4px 12px;font-size:15px;font-weight:600;background:#fff;color:#1f3fa6;border:1px solid #d3dbf1;border-radius:18px}.alt .ch button small{color:#7a819c;font-weight:500;margin-left:4px}
 .alt .ex{display:block;width:100%;text-align:left;background:transparent;border:0;border-left:3px solid #d3dbf1;border-radius:0;padding:2px 0 2px 10px;margin:8px 0 2px;min-height:0;font-size:14px;font-weight:400;font-style:italic;color:#222}.alt .ex span{display:block;font-style:normal;color:#59617f}.alt .ex em{display:block;font-style:normal;font-size:12px;color:#1f3fa6}
 .alt .src{font-size:11px;color:#8a90a8;margin:10px 0 0}
 .lk #aiHint{color:#59617f;margin:0 0 4px}.lk #aiHint b{color:#1f3fa6}.lk #fmsg{color:#59617f;min-height:20px;margin:0 0 6px}.lk #fmsg.dup{color:#b4232a;font-weight:600}
@@ -124,7 +125,7 @@ background-image:linear-gradient(#fff,#fff),repeating-linear-gradient(transparen
 .spk{min-height:40px;width:40px;padding:0;border-radius:50%;border:0;background:transparent;color:var(--blue);flex:none}.spk:hover{background:#eef2fd}
 #wl .spk{width:40px;min-height:40px;padding:0;border:1.5px solid var(--line)}
 .kk .lang{font-size:15px;line-height:40px;color:var(--mut);position:relative;top:8px}
-.kk .a{margin-top:40px;font-size:26px;line-height:40px;font-weight:650;overflow-wrap:anywhere}.kk .a .qrow span{position:relative;top:5px}
+.kk .a{margin-top:40px;font-size:26px;line-height:40px;font-weight:650;overflow-wrap:anywhere}.kk .a .qrow span{position:relative;top:5px}.kk .a .qrow span.long{font-size:19px;font-weight:550}
 .kk .note{font-size:17px;line-height:40px;color:var(--mut);font-weight:400;position:relative;top:7px}
 .kk .hint{margin:40px 0 0;line-height:40px;color:var(--mut);font-size:15px;position:relative;top:8px}
 .kk .stamp{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(-8deg);font-size:28px;font-weight:800;padding:6px 16px;border:4px solid;border-radius:10px;opacity:0;pointer-events:none;background:var(--card);white-space:nowrap}
@@ -229,8 +230,8 @@ background-image:linear-gradient(#fff,#fff),repeating-linear-gradient(transparen
  <div class="seg" role="group" aria-label="How to add"><button id="amHand" aria-pressed="true">By hand</button><button id="amAi" aria-pressed="false">With AI</button><button id="amImp" aria-pressed="false">Import</button></div>
  <div id="addHand">
   <form id="f" class="lk" autocomplete="off">
-   <div class="fld"><label for="fb" id="lb">German</label><div class="iw"><textarea id="fb" rows="1" maxlength="500" lang="de" autocapitalize="off" autocorrect="on" spellcheck="true" enterkeyhint="done"></textarea><button type="button" class="more" id="moB" data-more="b" hidden aria-expanded="false" aria-controls="altB" aria-label="Show more translations and examples"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div><div class="alt" id="altB" hidden></div></div>
-   <div class="fld"><label for="fa" id="la">English</label><div class="iw"><textarea id="fa" rows="1" maxlength="500" lang="en" autocapitalize="off" autocorrect="on" spellcheck="true" enterkeyhint="done"></textarea><button type="button" class="more" id="moA" data-more="a" hidden aria-expanded="false" aria-controls="altA" aria-label="Show more translations and examples"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div><div class="alt" id="altA" hidden></div></div>
+   <div class="fld" id="fldB"><label for="fb" id="lb">German</label><div class="iw"><textarea id="fb" rows="1" maxlength="500" lang="de" autocapitalize="off" autocorrect="on" spellcheck="true" enterkeyhint="done"></textarea><button type="button" class="more" id="moB" data-more="b" hidden aria-expanded="false" aria-controls="altB" aria-label="Show more translations and examples"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div><div class="alt" id="altB" hidden></div></div>
+   <div class="fld" id="fldA"><label for="fa" id="la">English</label><div class="iw"><textarea id="fa" rows="1" maxlength="500" lang="en" autocapitalize="off" autocorrect="on" spellcheck="true" enterkeyhint="done"></textarea><button type="button" class="more" id="moA" data-more="a" hidden aria-expanded="false" aria-controls="altA" aria-label="Show more translations and examples"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div><div class="alt" id="altA" hidden></div></div>
    <p class="small" id="aiHint" hidden></p>
    <p class="small" id="fmsg" aria-live="polite"></p>
    <details class="nt"><summary>Example or note</summary><input id="fn" maxlength="500" placeholder="e.g. She runs every morning." style="margin-top:6px"></details>
@@ -259,7 +260,7 @@ background-image:linear-gradient(#fff,#fff),repeating-linear-gradient(transparen
 
 <div class="dlg" id="pd"><div role="dialog" aria-modal="true" aria-labelledby="pdT"><h3 id="pdT" style="margin-top:0">Languages</h3><p class="small mut" style="margin-top:0">Each language pair has its own words and lists. Tap one to switch.</p><div id="pdList" class="lsl"></div>
  <h4 style="margin:18px 0 6px">Add a language pair</h4><div class="row"><div style="flex:1 1 130px"><label for="pdA">Language</label><select id="pdA"></select></div><div style="flex:1 1 130px"><label for="pdB">and</label><select id="pdB"></select></div><button class="pri" id="pdAdd" style="align-self:end">Add</button></div>
- <p class="small mut">German is always on top as your language. Pairs without German get English on top.</p>
+ <p class="small mut">German is always on top as your language. Pairs without German get English on top. “Special” (graduation cap) is for terms with an explanation, for example technical terms, in German or English.</p>
  <div class="row" style="justify-content:flex-end;margin-top:10px"><button id="pdX">Close</button></div></div></div>
 <div class="dlg" id="lsd"><div role="dialog" aria-modal="true" aria-labelledby="lsT"><h3 id="lsT" style="margin-top:0">Add words to</h3><div id="lsList" class="lsl"></div>
  <div class="row" style="margin-top:12px"><div style="flex:1 1 180px"><label for="lsNew">New list</label><input id="lsNew" maxlength="80" placeholder="e.g. Unit 5"></div><div style="flex:1 1 150px"><label for="lsPair">Language</label><select id="lsPair"></select></div><button class="pri" id="lsMake" style="align-self:end">Create</button></div>
@@ -382,11 +383,13 @@ const setSec=(k,v)=>{try{v?localStorage.setItem('vb_'+k,v):localStorage.removeIt
 /* ---------- settings ---------- */
 const DEF={langA:'English',codeA:'en-GB',langB:'German',codeB:'de-DE',newPerDay:10,dir:'ab',aiModel:'claude-haiku-5-5',tSrc:'free',order:'random',autoSay:false,voice:''};
 const LANGS={de:['German','de-DE'],en:['English','en-GB'],es:['Spanish','es-ES'],fr:['French','fr-FR'],it:['Italian','it-IT'],pt:['Portuguese','pt-PT'],nl:['Dutch','nl-NL'],sv:['Swedish','sv-SE'],pl:['Polish','pl-PL'],tr:['Turkish','tr-TR'],zh:['Chinese','zh-CN'],ja:['Japanese','ja-JP']};
-const FLAGS={"de": "<rect width=\"30\" height=\"20\" fill=\"#ffce00\"/><rect width=\"30\" height=\"13.4\" fill=\"#d00\"/><rect width=\"30\" height=\"6.7\" fill=\"#000\"/>", "en": "<rect width=\"30\" height=\"20\" fill=\"#012169\"/><path d=\"M0 0L30 20M30 0L0 20\" stroke=\"#fff\" stroke-width=\"4\"/><path d=\"M0 0L30 20M30 0L0 20\" stroke=\"#c8102e\" stroke-width=\"1.5\"/><path d=\"M15 0V20M0 10H30\" stroke=\"#fff\" stroke-width=\"6\"/><path d=\"M15 0V20M0 10H30\" stroke=\"#c8102e\" stroke-width=\"3.4\"/>", "es": "<rect width=\"30\" height=\"20\" fill=\"#aa151b\"/><rect y=\"5\" width=\"30\" height=\"10\" fill=\"#f1bf00\"/>", "fr": "<rect width=\"30\" height=\"20\" fill=\"#ed2939\"/><rect width=\"20\" height=\"20\" fill=\"#fff\"/><rect width=\"10\" height=\"20\" fill=\"#002395\"/>", "it": "<rect width=\"30\" height=\"20\" fill=\"#ce2b37\"/><rect width=\"20\" height=\"20\" fill=\"#fff\"/><rect width=\"10\" height=\"20\" fill=\"#009246\"/>", "nl": "<rect width=\"30\" height=\"20\" fill=\"#21468b\"/><rect width=\"30\" height=\"13.4\" fill=\"#fff\"/><rect width=\"30\" height=\"6.7\" fill=\"#ae1c28\"/>", "pt": "<rect width=\"30\" height=\"20\" fill=\"#da291c\"/><rect width=\"12\" height=\"20\" fill=\"#046a38\"/><circle cx=\"12\" cy=\"10\" r=\"3.6\" fill=\"#ffe900\"/>", "sv": "<rect width=\"30\" height=\"20\" fill=\"#006aa7\"/><rect x=\"9\" width=\"4\" height=\"20\" fill=\"#fecc00\"/><rect y=\"8\" width=\"30\" height=\"4\" fill=\"#fecc00\"/>", "pl": "<rect width=\"30\" height=\"20\" fill=\"#dc143c\"/><rect width=\"30\" height=\"10\" fill=\"#fff\"/>", "tr": "<rect width=\"30\" height=\"20\" fill=\"#e30a17\"/><circle cx=\"11.5\" cy=\"10\" r=\"5\" fill=\"#fff\"/><circle cx=\"12.8\" cy=\"10\" r=\"4\" fill=\"#e30a17\"/><circle cx=\"18\" cy=\"10\" r=\"1.8\" fill=\"#fff\"/>", "zh": "<rect width=\"30\" height=\"20\" fill=\"#de2910\"/><path d=\"M5 2.5l1.2 3.6H10L6.9 8.3l1.2 3.6L5 9.7l-3.1 2.2 1.2-3.6L0 6.1h3.8z\" fill=\"#ffde00\"/>", "ja": "<rect width=\"30\" height=\"20\" fill=\"#fff\"/><circle cx=\"15\" cy=\"10\" r=\"6\" fill=\"#bc002d\"/>"};
+const FLAGS={"sp":'<rect width="30" height="20" rx="3" fill="#2b2f45"/><path d="M15 3.5L4 8l11 4.5L26 8z" fill="#fff"/><path d="M9 10.6v3.6c0 1.4 2.7 2.6 6 2.6s6-1.2 6-2.6v-3.6l-6 2.4z" fill="#fff"/><path d="M24.6 8.6v5.2" stroke="#f5b400" stroke-width="1.3"/><circle cx="24.6" cy="14.3" r="1" fill="#f5b400"/>',"de": "<rect width=\"30\" height=\"20\" fill=\"#ffce00\"/><rect width=\"30\" height=\"13.4\" fill=\"#d00\"/><rect width=\"30\" height=\"6.7\" fill=\"#000\"/>", "en": "<rect width=\"30\" height=\"20\" fill=\"#012169\"/><path d=\"M0 0L30 20M30 0L0 20\" stroke=\"#fff\" stroke-width=\"4\"/><path d=\"M0 0L30 20M30 0L0 20\" stroke=\"#c8102e\" stroke-width=\"1.5\"/><path d=\"M15 0V20M0 10H30\" stroke=\"#fff\" stroke-width=\"6\"/><path d=\"M15 0V20M0 10H30\" stroke=\"#c8102e\" stroke-width=\"3.4\"/>", "es": "<rect width=\"30\" height=\"20\" fill=\"#aa151b\"/><rect y=\"5\" width=\"30\" height=\"10\" fill=\"#f1bf00\"/>", "fr": "<rect width=\"30\" height=\"20\" fill=\"#ed2939\"/><rect width=\"20\" height=\"20\" fill=\"#fff\"/><rect width=\"10\" height=\"20\" fill=\"#002395\"/>", "it": "<rect width=\"30\" height=\"20\" fill=\"#ce2b37\"/><rect width=\"20\" height=\"20\" fill=\"#fff\"/><rect width=\"10\" height=\"20\" fill=\"#009246\"/>", "nl": "<rect width=\"30\" height=\"20\" fill=\"#21468b\"/><rect width=\"30\" height=\"13.4\" fill=\"#fff\"/><rect width=\"30\" height=\"6.7\" fill=\"#ae1c28\"/>", "pt": "<rect width=\"30\" height=\"20\" fill=\"#da291c\"/><rect width=\"12\" height=\"20\" fill=\"#046a38\"/><circle cx=\"12\" cy=\"10\" r=\"3.6\" fill=\"#ffe900\"/>", "sv": "<rect width=\"30\" height=\"20\" fill=\"#006aa7\"/><rect x=\"9\" width=\"4\" height=\"20\" fill=\"#fecc00\"/><rect y=\"8\" width=\"30\" height=\"4\" fill=\"#fecc00\"/>", "pl": "<rect width=\"30\" height=\"20\" fill=\"#dc143c\"/><rect width=\"30\" height=\"10\" fill=\"#fff\"/>", "tr": "<rect width=\"30\" height=\"20\" fill=\"#e30a17\"/><circle cx=\"11.5\" cy=\"10\" r=\"5\" fill=\"#fff\"/><circle cx=\"12.8\" cy=\"10\" r=\"4\" fill=\"#e30a17\"/><circle cx=\"18\" cy=\"10\" r=\"1.8\" fill=\"#fff\"/>", "zh": "<rect width=\"30\" height=\"20\" fill=\"#de2910\"/><path d=\"M5 2.5l1.2 3.6H10L6.9 8.3l1.2 3.6L5 9.7l-3.1 2.2 1.2-3.6L0 6.1h3.8z\" fill=\"#ffde00\"/>", "ja": "<rect width=\"30\" height=\"20\" fill=\"#fff\"/><circle cx=\"15\" cy=\"10\" r=\"6\" fill=\"#bc002d\"/>"};
 const flag=c=>`<svg viewBox="0 0 30 20" aria-hidden="true">${FLAGS[c]||`<rect width="30" height="20" fill="#8a90a8"/><text x="15" y="14" font-size="10" text-anchor="middle" fill="#fff" font-family="sans-serif">${esc(String(c).toUpperCase())}</text>`}</svg>`;
 const PID=/^[a-z]{2,3}-[a-z]{2,3}$/,pairOf=c=>c.pair||'en-de',curPid=()=>(S.meta.cfg&&S.meta.cfg.pair)||'en-de';
-function mkPair(id,o){const[l,b]=id.split('-'),L=LANGS[l]||[l.toUpperCase(),l],B=LANGS[b]||[b.toUpperCase(),b];return Object.assign({id,l,b,ln:L[0],lc:L[1],bn:B[0],bc:B[1]},o||{})}
-function pairs(){const st=(S.meta.cfg&&S.meta.cfg.pairs)||{},ids=['en-de','es-de',...Object.keys(st)];for(const c of S.cards)if(!c.del&&c.pair)ids.push(c.pair);
+const isSp=P=>P&&P.l==='sp',pairName=p=>p.l==='sp'?'Special · '+(LANGS[p.b]||[p.b])[0]:p.bn+' – '+p.ln;
+function mkPair(id,o){if(id.startsWith('sp-')){const b=id.slice(3),B=LANGS[b]||[b,b];return Object.assign({id,l:'sp',b,ln:'Term',lc:B[1],bn:'Explanation',bc:B[1]},o||{})}
+ const[l,b]=id.split('-'),L=LANGS[l]||[l.toUpperCase(),l],B=LANGS[b]||[b.toUpperCase(),b];return Object.assign({id,l,b,ln:L[0],lc:L[1],bn:B[0],bc:B[1]},o||{})}
+function pairs(){const st=(S.meta.cfg&&S.meta.cfg.pairs)||{},ids=['en-de','es-de',...Object.keys(st),'sp-de','sp-en'];for(const c of S.cards)if(!c.del&&c.pair)ids.push(c.pair);
  return[...new Set(ids)].filter(x=>PID.test(x)).map(id=>mkPair(id,st[id]))}
 const curPair=()=>pairs().find(p=>p.id===curPid())||mkPair('en-de');
 const cfg=()=>{const k=Object.assign({},DEF,S.meta.cfg||{}),P=curPair();k.langA=P.ln;k.codeA=P.lc;k.langB=P.bn;k.codeB=P.bc;k.pair=P.id;return k};
@@ -492,7 +495,7 @@ function renderLearn(){
   <div class="prog"><i style="width:${Math.min(100,(L.r.up.length+L.r.down.length+L.r.left.length)/L.n*100)}%"></i></div>
   <div class="kk" id="kk" tabindex="0" aria-live="polite"><div class="tag"><span>${esc(level(c))}</span>${c.list?`<span>${esc(c.list)}</span>`:''}<span>${L.q.length+1} left</span></div>
   <div class="lang">${esc(s.ql)}</div><div class="qrow"><div class="q${s.q.length>40?' long':''}">${esc(s.q)}</div>${canSpeak?`<button class="spk" data-say="q" aria-label="Play word">${SPK}</button>`:''}</div>
-  ${L.shown?`<div class="a"><div class="lang">${esc(s.al)}</div><div class="qrow"><span style="flex:1">${esc(s.a)}</span>${canSpeak?`<button class="spk" data-say="a" aria-label="Play answer">${SPK}</button>`:''}</div>${c.note?`<div class="note">${esc(c.note)}</div>`:''}</div>`:`<p class="hint">Tap to show the answer. Swipe when you are ready.</p>`}
+  ${L.shown?`<div class="a"><div class="lang">${esc(s.al)}</div><div class="qrow"><span style="flex:1"${s.a.length>40?' class="long"':''}>${esc(s.a)}</span>${canSpeak?`<button class="spk" data-say="a" aria-label="Play answer">${SPK}</button>`:''}</div>${c.note?`<div class="note">${esc(c.note)}</div>`:''}</div>`:`<p class="hint">Tap to show the answer. Swipe when you are ready.</p>`}
   <div class="stamp" id="stamp"></div></div>
   <div class="pad"><button class="left" data-d="left">← Hide<small>skip from now on</small></button><button class="down" data-d="down">↓ Didn't know<small>shows in results</small></button><button class="up" data-d="up">↑ Knew it<small>next: ${esc(fmtIv(nextIv(c,2)))}</small></button><button class="right" data-d="right">→ Again soon<small>in 3 to 12 cards</small></button></div>
   <p class="mut small" style="margin-top:8px">Keyboard: space shows the answer, Enter or ↑ knew it, ↓ didn't know, → again soon, ← hide.</p>`;
@@ -521,7 +524,7 @@ function renderLearn(){
  <h3>Boxes</h3>
  <div class="faecher">${counts.map((n,i)=>`<button class="fach" data-box="${i}"${n?'':' disabled'}><b>${n}</b><span>${BOX[i][0]}</span><span>${BOX[i][1]}</span><i style="--w:${Math.round(n/mx*100)}%"></i></button>`).join('')}</div>
  <h3>Lists</h3>
- <div class="decks">${decks.map(([d,n,sub])=>{const r=res[d];return`<button class="deck${d===DUE&&n?' due':''}" data-deck="${esc(d)}" style="--dc:${deckCol(d)}"${n?'':' disabled'}><b>${esc(deckName(d))}</b><span>${esc(sub)}</span>${r&&r.n?`<span>Last time ${r.k} of ${r.n} known, ${esc(ago(r.t))}</span><div class="bar"><i style="width:${Math.round(r.k/r.n*100)}%"></i></div>`:''}</button>`}).join('')}</div>
+ <div class="decks">${decks.map(([d,n,sub])=>{const r=res[d];return`<button class="deck${d===DUE&&n?' due':''}" data-deck="${esc(d)}" style="--dc:${deckCol(d)}"${n?'':' disabled'}><b>${isSp(curPair())&&!String(d).startsWith('@@')?'<span class="fl">'+flag('sp')+'</span>':''}${esc(deckName(d))}</b><span>${esc(sub)}</span>${r&&r.n?`<span>Last time ${r.k} of ${r.n} known, ${esc(ago(r.t))}</span><div class="bar"><i style="width:${Math.round(r.k/r.n*100)}%"></i></div>`:''}</button>`}).join('')}</div>
  <details class="box" style="margin-top:18px"><summary>Custom selection</summary>
   <p class="small mut" style="margin-top:8px">Combine lists and boxes. To pick single words, tick them under <a href="#words">Words</a> and press “Learn selected”.</p>
   <label>Lists</label><div class="row">${lists().map(l=>`<label class="inl"><input type="checkbox" name="cl" value="${esc(l)}"> ${esc(l)}</label>`).join('')||'<span class="small mut">No lists yet. All words are used.</span>'}</div>
@@ -631,7 +634,7 @@ function renderBrowse(hits){const el=$('#wBrowse'),k=cfg(),d=k.dir==='ba'?'ba':'
  el.innerHTML=`<div class="row" style="justify-content:space-between;align-items:center"><b>Card ${B.i+1} of ${hits.length}</b><div class="row" style="align-items:center"><label class="inl"><input type="checkbox" id="bShow"${k.browseShow?' checked':''}> Show answer right away</label><button id="bX" aria-label="Close cards" title="Close cards">✕</button></div></div>
  <div class="kk${c.hidden?' off':''}" id="bk"><div class="tag"><span>${esc(level(c))}${c.hidden?' · hidden':''}</span>${c.list?`<span>${esc(c.list)}</span>`:''}</div>
  <div class="lang">${esc(s.ql)}</div><div class="qrow"><div class="q${s.q.length>40?' long':''}">${esc(s.q)}</div>${canSpeak?`<button class="spk" data-bs="q" aria-label="Play word">${SPK}</button>`:''}</div>
- ${open?`<div class="a"><div class="lang">${esc(s.al)}</div><div class="qrow"><span style="flex:1">${esc(s.a)}</span>${canSpeak?`<button class="spk" data-bs="a" aria-label="Play answer">${SPK}</button>`:''}</div>${c.note?`<div class="note">${esc(c.note)}</div>`:''}</div>`:`<p class="hint">Tap to show the answer</p>`}</div>
+ ${open?`<div class="a"><div class="lang">${esc(s.al)}</div><div class="qrow"><span style="flex:1"${s.a.length>40?' class="long"':''}>${esc(s.a)}</span>${canSpeak?`<button class="spk" data-bs="a" aria-label="Play answer">${SPK}</button>`:''}</div>${c.note?`<div class="note">${esc(c.note)}</div>`:''}</div>`:`<p class="hint">Tap to show the answer</p>`}</div>
  <div class="pad" style="grid-template-columns:repeat(2,minmax(0,1fr))"><button class="right" id="bPrev"${B.i?'':' disabled'}>← Previous</button><button class="right" id="bNext"${B.i<hits.length-1?'':' disabled'}>Next →</button></div>
  <p class="mut small" style="margin-top:8px">Swipe left for the next card, right for the previous one. Browsing does not change your learning plan.</p>`;
  bindBrowse($('#bk'),hits.length)}
@@ -649,7 +652,7 @@ $('#wBrowse').addEventListener('change',e=>{if(e.target.id==='bShow'){setCfg({br
 document.addEventListener('keydown',e=>{if(view!=='words'||wmode!=='cards'||e.target.matches('input,textarea,select')||document.querySelector('.dlg.on'))return;
  if(e.key==='ArrowRight')bStep(1,B.ids.length);else if(e.key==='ArrowLeft')bStep(-1,B.ids.length);else if(e.key===' '){e.preventDefault();B.shown=!B.shown;renderWords()}});
 function renderWords(){
- const k=cfg(),P=curPair();$('#eaL').textContent=k.langA;$('#ebL').textContent=k.langB;$('#la').innerHTML=flag(P.l)+esc(k.langA);$('#lb').innerHTML=flag(P.b)+esc(k.langB);
+ const k=cfg(),P=curPair();$('#eaL').textContent=k.langA;$('#ebL').textContent=k.langB;$('#la').innerHTML=flag(P.l)+esc(k.langA);$('#lb').innerHTML=flag(P.b)+esc(k.langB);$('#f').classList.toggle('sp',isSp(P));
  $('#dl').innerHTML=lists().map(l=>`<option value="${esc(l)}">`).join('');
  const sel=$('#ql').value;$('#ql').innerHTML=listOpts(sel);
  const q=norm($('#q').value),fl=$('#ql').value,all=live();
@@ -693,7 +696,7 @@ const altEl=side=>$(side==='a'?'#altA':'#altB'),moEl=side=>$(side==='a'?'#moA':'
 function closeAlt(side){altEl(side).hidden=true;moEl(side).setAttribute('aria-expanded','false')}
 function resetAlt(side){ALT[side]={mm:[],dict:null};altEl(side).innerHTML='';closeAlt(side);moEl(side).hidden=true;moEl(side).classList.remove('wait')}
 const GART={de:{m:'der',f:'die',n:'das',p:'die (pl.)'},es:{m:'el',f:'la'},fr:{m:'le',f:'la'},it:{m:'il',f:'la'},pt:{m:'o',f:'a'},nl:{m:'de',f:'de',n:'het'}},art=(l,g)=>g?((GART[l]||{})[g]||g):'';
-function renderAlt(side){const A=ALT[side],cur=norm($(side==='a'?'#fa':'#fb').value),P=curPair(),tl=side==='a'?P.l:P.b,fl=side==='a'?P.b:P.l,chip=(w,g)=>`<button type="button" data-alt="${side}" data-v="${esc(w)}">${esc(w)}${g?`<small>${esc(art(tl,g))}</small>`:''}</button>`;
+function renderAlt(side){const A=ALT[side],cur=norm($(side==='a'?'#fa':'#fb').value),P=curPair(),tl=side==='a'?P.l:P.b,fl=P.l==='sp'?P.b:side==='a'?P.b:P.l,chip=(w,g)=>`<button type="button" data-alt="${side}" data-v="${esc(w)}">${esc(w)}${g?`<small>${esc(art(tl,g))}</small>`:''}</button>`;
  let h='';const mm=A.mm.filter(x=>x&&norm(x)!==cur).slice(0,6);
  if(mm.length)h+=`<h4>Other translations</h4><div class="ch">${mm.map(x=>chip(x)).join('')}</div>`;
  for(const g of (A.dict||[])){
@@ -803,7 +806,33 @@ async function translateMM(text,from,to){const k=from+'|'+to+'|'+norm(text);if(t
  if(text===text.toLowerCase()&&main&&!(to==='de'))main=main.toLowerCase();
  const out={main,alts};tCache.set(k,out);return out}
 function firstDictWord(d){for(const g of d||[])for(const s of g.senses)if(s.words.length)return s.words[0].w;return''}
+function lookupSp(txt,my){const P=curPair(),lang=P.b;resetAlt('b');
+ if(!txt){if(F.b.auto){$('#fb').value='';F.b.auto=false;growAll()}setMsg('');return}
+ const own=live().find(c=>key(c.a)===key(txt));if(own){fillField('b',own.b,[]);setMsg(`Already in ${own.list?'“'+own.list+'”':'your box'}: ${own.a}`,true);return}
+ if(!navigator.onLine){setMsg('Offline: type the explanation yourself.');return}
+ const ai=amode==='ai'&&!!sec('apiKey'),mo=moEl('b');mo.hidden=false;mo.classList.add('wait');setMsg(ai?'Asking Claude…':'Looking it up…');
+ const pA=ai?explainClaude(txt,lang).catch(()=>null):Promise.resolve(null),pD=defsWikt(txt,lang).catch(()=>null);
+ Promise.all([pA,pD]).then(([r,d])=>{if(my!==tSeq)return;mo.classList.remove('wait');ALT.b.dict=d;
+  if(!F.b.user){const main=r&&r.main||firstDictWord(d);if(main){fillField('b',main,r?r.alts:[]);setMsg(r?'Explained by Claude.':'Explanation from Wiktionary.')}else setMsg(ai?'No explanation found. Type it yourself.':'Nothing found. Type it yourself or try “With AI”.')}
+  renderAlt('b');if(!moEl('b').hidden&&/^Expl/.test($('#fmsg').textContent))setMsg($('#fmsg').textContent+' The arrow shows more.')})}
+async function explainClaude(term,lang){const apiKey=sec('apiKey');if(!apiKey||!window.Anthropic)throw new Error('no key');
+ const k='x|'+lang+'|'+norm(term);if(tCache.has(k))return tCache.get(k);
+ const client=new window.Anthropic({apiKey,dangerouslyAllowBrowser:true}),ln=LNAME[lang]||lang;
+ const r=await client.messages.create({model:'claude-haiku-5-5',max_tokens:1500,thinking:{type:'disabled'},output_config:{effort:'low',format:{type:'json_schema',schema:TSCHEMA}},
+  system:`You write the back of flashcards for technical and academic terms. Explain the given term in ${ln} in one or two short, clear sentences (at most 40 words), like a good dictionary for an educated reader. Put the explanation in "translation". If the term has clearly different meanings, give up to 2 short explanations of the other meanings in "alternatives", else an empty list. Output JSON only.`,
+  messages:[{role:'user',content:term}]});
+ if(r.stop_reason==='refusal')throw new Error('refused');const t=(r.content||[]).find(b=>b.type==='text'),j=JSON.parse(t?t.text:'{}');
+ const out={main:String(j.translation||'').trim(),alts:(j.alternatives||[]).map(x=>String(x).trim()).filter(Boolean).slice(0,3)};tCache.set(k,out);return out}
+async function defsWikt(word,lang){if(word.split(/\s+/).length>4||word.length>60)return null;const k='def|'+lang+'|'+word;if(wCache.has(k))return wCache.get(k);let out=null;
+ const tries=[...new Set([word,word.toLowerCase(),word[0].toUpperCase()+word.slice(1).toLowerCase()])];
+ for(const t of tries){let gs=[];
+  if(lang==='de')gs=deSecs(await wiktGet(t,'de'),'Deutsch').flatMap(x=>parseDe(x,'xx','de')).map(g=>({pos:g.pos,g:g.g,ex:g.ex,d:g.order.map(k=>g.defs[k])}));
+  else if(lang==='en'){const sec=langSec(await wiktGet(t),'English');if(sec)gs=parseSec(sec,'en','xx').groups.map(g=>({pos:g.pos,g:'',ex:g.ex,d:g.defs}))}
+  gs=gs.map(g=>({pos:g.pos,g:g.g,ex:g.ex,senses:g.d.filter(Boolean).slice(0,6).map(d=>({gloss:'',words:[{w:d,g:''}]}))})).filter(g=>g.senses.length);
+  if(gs.length){out=gs;break}}
+ wCache.set(k,out);return out}
 function lookup(from){const src=from==='a'?'#fa':'#fb',dst=from==='a'?'b':'a',txt=$(src).value.trim(),k=cfg(),my=++tSeq;
+ if(isSp(curPair())){if(from==='a')lookupSp(txt,my);return}
  const own=live().find(c=>from==='a'?key(c.a)===key(txt):norm(c.b).split(/\s*,\s*/).includes(norm(txt)));
  resetAlt(dst);
  if(!txt){if(F[dst].auto){$(dst==='a'?'#fa':'#fb').value='';F[dst].auto=false;growAll()}setMsg('');return}
@@ -827,14 +856,14 @@ $('#f').addEventListener('click',e=>{const mo=e.target.closest('[data-more]');if
  const n=e.target.closest('[data-note]');if(n){$('#fn').value=n.dataset.note;$('#fn').closest('details').open=true;setMsg('Example added. Edit it if you like.');return}
  const t=e.target.closest('[data-alt]');if(!t)return;const side=t.dataset.alt,el=$(side==='a'?'#fa':'#fb');el.value=t.dataset.v;grow(el);el.classList.add('auto');F[side].user=false;F[side].auto=true;closeAlt(side);renderAlt(side)});
 function clearHand(){$('#fa').value=$('#fb').value=$('#fn').value='';growAll();['a','b'].forEach(x=>{F[x].user=F[x].auto=false});resetAlt('a');resetAlt('b');$('#fa').classList.remove('auto');$('#fb').classList.remove('auto');setMsg('');tSeq++}
-$('#fClr').onclick=()=>{clearHand();$('#fb').focus()};
+$('#fClr').onclick=()=>{clearHand();$(isSp(curPair())?'#fa':'#fb').focus()};
 $('#f').addEventListener('submit',e=>{
  e.preventDefault();const a=str($('#fa').value,500),b=str($('#fb').value,500),note=str($('#fn').value,500),list=curList();
  if(!a||!b){setMsg('Fill in both fields, or wait for the translation.');return}
  const dup=live().find(c=>key(c.a)===key(a)&&norm(c.b)===norm(b));if(dup){setMsg(`Already in ${dup.list?'“'+dup.list+'”':'your box'}. Not added again.`,true);return}
- const c=mk(a,b,note,list);S.cards.push(c);save([c]);clearHand();setMsg(`Added “${a}” to ${list?'“'+list+'”':'your box'}.`);$('#fb').focus();badge()});
+ const c=mk(a,b,note,list);S.cards.push(c);save([c]);clearHand();setMsg(`Added “${a}” to ${list?'“'+list+'”':'your box'}.`);$(isSp(curPair())?'#fa':'#fb').focus();badge()});
 /* list picker */
-function openLists(){const cur=curList(),P=curPair();$('#lsT').innerHTML='Add words to <span class="fl">'+flag(P.b)+flag(P.l)+'</span>';$('#lsPair').innerHTML=pairs().map(p=>`<option value="${p.id}"${p.id===P.id?' selected':''}>${esc(p.bn+' – '+p.ln)}</option>`).join('');$('#lsList').innerHTML=['',...lists()].map(l=>`<button data-l="${esc(l)}" aria-pressed="${l===cur}">${l?esc(l):'No list'}<span class="mut small" style="margin-left:auto">${live().filter(c=>c.list===l).length}</span></button>`).join('');$('#lsd').classList.add('on')}
+function openLists(){const cur=curList(),P=curPair();$('#lsT').innerHTML='Add words to <span class="fl">'+flag(P.b)+flag(P.l)+'</span>';$('#lsPair').innerHTML=pairs().map(p=>`<option value="${p.id}"${p.id===P.id?' selected':''}>${esc(pairName(p))}</option>`).join('');$('#lsList').innerHTML=['',...lists()].map(l=>`<button data-l="${esc(l)}" aria-pressed="${l===cur}">${l&&isSp(P)?flag('sp'):''}${l?esc(l):'No list'}<span class="mut small" style="margin-left:auto">${live().filter(c=>c.list===l).length}</span></button>`).join('');$('#lsd').classList.add('on')}
 $('#lTab').onclick=openLists;$('#lsX').onclick=()=>$('#lsd').classList.remove('on');
 $('#lsList').addEventListener('click',e=>{const t=e.target.closest('[data-l]');if(!t)return;setLast(t.dataset.l);fillCurList();$('#lsd').classList.remove('on')});
 $('#lsMake').onclick=()=>{const v=str($('#lsNew').value,80);if(!v)return;const pp=$('#lsPair').value;if(pp&&pp!==curPid())setPair(pp,true);setLast(v);$('#lsNew').value='';fillCurList();$('#lsd').classList.remove('on');toast('New list “'+v+'”: it appears once you add the first word.')};
@@ -842,7 +871,7 @@ $('#lsMake').onclick=()=>{const v=str($('#lsNew').value,80);if(!v)return;const p
 let amode='hand';
 function setAmode(m){const was=amode;amode=m;$('#addHand').hidden=m==='imp';$('#addAi').hidden=m!=='imp';
  $('#amHand').setAttribute('aria-pressed',m==='hand');$('#amAi').setAttribute('aria-pressed',m==='ai');$('#amImp').setAttribute('aria-pressed',m==='imp');
- const h=$('#aiHint');h.hidden=m!=='ai';if(m==='ai')h.innerHTML=sec('apiKey')?'<b>Translated by Claude Haiku</b> with your API key, about 0.01 cent each. Better for sentences.':'Add your Claude API key under <a href="#data">Data</a> (person icon) to translate with Claude. Until then the free service is used.';
+ const h=$('#aiHint');h.hidden=m!=='ai';if(m==='ai')h.innerHTML=sec('apiKey')?(isSp(curPair())?'<b>Explained by Claude Haiku</b>':'<b>Translated by Claude Haiku</b>')+' with your API key, about 0.01 cent each.':'Add your Claude API key under <a href="#data">Data</a> (person icon) to translate with Claude. Until then the free service is used.';
  if(m==='imp'){$('#aiNoKey').hidden=!!sec('apiKey');fillAiList()}
  if(m!=='imp'&&was!==m&&was!=='imp'){const src=F.a.user&&!F.b.user?'a':F.b.user&&!F.a.user?'b':'';if(src)lookup(src)}}
 $('#amHand').onclick=()=>setAmode('hand');$('#amAi').onclick=()=>setAmode('ai');$('#amImp').onclick=()=>setAmode('imp');
@@ -868,7 +897,7 @@ async function aiFind(){
  const btn=$('#aiGo');btn.disabled=true;$('#aiMsg').textContent='Reading… this can take up to a minute.';$('#aiOut').innerHTML='';
  const content=[...imgs.map(u=>({type:'image',source:{type:'base64',media_type:'image/jpeg',data:u.split(',')[1]}})),
   {type:'text',text:`${text?`<material>\n${text}\n</material>\n\n`:''}<words_i_already_have>\n${known.join('\n')}\n</words_i_already_have>\n\n${$('#aiHow').value.trim()?`My extra instructions: ${$('#aiHow').value.trim()}\n\n`:''}Find the vocabulary in the material above.`}];
- const system=`You help a learner build a vocabulary box. The learner studies ${k.langA}; their own language is ${k.langB}.
+ const SPP=curPair();const system=isSp(SPP)?`You help a learner build flashcards of technical and academic terms. From the material (text and/or photos) pick the terms worth learning. For each item give: word = the term in base form; translation = a short, clear explanation of the term as used in the material, in ${LNAME[SPP.b]||SPP.b}, at most 40 words; example = a short sentence from the material using the term, else empty; already_have = if the same term is in <words_i_already_have>, that entry, else empty. If the material is already a list of terms with explanations, take every entry as given. Do not invent items that are not in the material.`:`You help a learner build a vocabulary box. The learner studies ${k.langA}; their own language is ${k.langB}.
 From the material (text and/or photos) pick the ${k.langA} words and phrases worth learning. If the material is already a vocabulary list with translations, take every entry as given and keep the learner's translations.
 For each item give: word = the ${k.langA} word or phrase in base form (verbs with "to", nouns without article unless the article matters); translation = the most fitting ${k.langB} translation for the meaning used in the material, at most three alternatives separated by commas; example = a short ${k.langA} example sentence, from the material if there is one, else empty; already_have = if the same word or an obvious variant (other form, spelling, with or without "to"/article) is in the learner's list, copy that entry exactly, otherwise empty.
 Skip names, numbers and very basic words (like "the", "is", "and") unless the material is a list. Do not invent items that are not in the material.`;
@@ -1002,10 +1031,10 @@ function fillInfo(){const where={idb:'in the browser database (IndexedDB)',ls:'i
  $('#stInfo').textContent=`${allLive().length} words, saved ${where}. ${le?'Last backup: '+new Date(le).toLocaleDateString()+'.':'No backup downloaded yet.'}`;$('#delS').hidden=!allLive().some(c=>c.sample);$('#resS').hidden=SAMPLE.every((x,i)=>live().some(c=>c.id==='sample-'+i))}
 
 /* ---------- language pairs ---------- */
-function fillLangBtn(){const P=curPair(),b=$('#langBtn');b.innerHTML=flag(P.b)+flag(P.l);b.setAttribute('aria-label','Languages: '+P.bn+' and '+P.ln+'. Tap to change.')}
-function setPair(id,quiet){if(!PID.test(id))return;setCfg({pair:id});if(typeof clearHand==='function')clearHand();B.i=0;fillLangBtn();renderAll();badge();const P=curPair();if(!quiet)toast(P.bn+' – '+P.ln)}
+function fillLangBtn(){const P=curPair(),b=$('#langBtn');b.innerHTML=flag(P.b)+flag(P.l);b.setAttribute('aria-label','Language: '+pairName(P)+'. Tap to change.')}
+function setPair(id,quiet){if(!PID.test(id))return;setCfg({pair:id});if(typeof clearHand==='function')clearHand();B.i=0;fillLangBtn();renderAll();badge();const P=curPair();if(!quiet)toast(pairName(P))}
 function openPairs(){const cur=curPid(),n={};for(const c of allLive()){const p=pairOf(c);n[p]=(n[p]||0)+1}
- $('#pdList').innerHTML=pairs().map(p=>`<button data-pp="${p.id}" aria-pressed="${p.id===cur}">${flag(p.b)}${flag(p.l)} ${esc(p.bn+' – '+p.ln)}<span class="mut small" style="margin-left:auto">${n[p.id]||0} words</span></button>`).join('');
+ $('#pdList').innerHTML=pairs().map(p=>`<button data-pp="${p.id}" aria-pressed="${p.id===cur}">${flag(p.b)}${flag(p.l)} ${esc(pairName(p))}<span class="mut small" style="margin-left:auto">${n[p.id]||0} words</span></button>`).join('');
  const opts=Object.entries(LANGS).map(([c,[nm]])=>`<option value="${c}">${esc(nm)}</option>`).join('');$('#pdA').innerHTML=opts;$('#pdB').innerHTML=opts;$('#pdA').value='de';$('#pdB').value='fr';$('#pd').classList.add('on')}
 $('#langBtn').onclick=openPairs;$('#pdX').onclick=()=>$('#pd').classList.remove('on');
 $('#pdList').addEventListener('click',e=>{const t=e.target.closest('[data-pp]');if(!t)return;$('#pd').classList.remove('on');if(t.dataset.pp!==curPid())setPair(t.dataset.pp)});
