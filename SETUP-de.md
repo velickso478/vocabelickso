@@ -53,3 +53,6 @@ Auch kurze Sätze (bis etwa drei) gehen, die Felder wachsen mit. Der Reiter "Wit
 
 ## Nachtmodus
 Data (Personen-Symbol) → Display → Night mode: schwarz/dunkelgrau, warme weiße Schrift, kaum Blaulicht. Gilt pro Gerät.
+
+## Sprachen
+Das Flaggen-Symbol oben rechts zeigt das aktive Sprachpaar (z. B. Deutsch–Englisch). Antippen: Paar wechseln oder neues Paar anlegen. Jedes Paar hat eigene Wörter und Listen. Deutsch steht immer oben; Paare ohne Deutsch bekommen Englisch oben. Neue Listen fragen nach dem Sprachpaar. Hinweis: Das aktive Paar wird nicht zwischen Geräten synchronisiert, die Wörter schon.
