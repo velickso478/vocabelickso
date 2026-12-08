@@ -245,6 +245,7 @@ table.ct{background:#fff}html.night table.ct{background:#1d1a17}#wl table.ct{bac
   <form id="f" class="lk" autocomplete="off">
    <div class="fld" id="fldB"><label for="fb" id="lb">German</label><div class="iw"><textarea id="fb" rows="1" maxlength="1500" lang="de" autocapitalize="off" autocorrect="on" spellcheck="true" enterkeyhint="done"></textarea><button type="button" class="spk fspk" data-fs="b" hidden aria-label="Play"></button><button type="button" class="more" id="moB" data-more="b" hidden aria-expanded="false" aria-controls="altB" aria-label="Show more translations and examples"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div><div class="alt" id="altB" hidden></div></div>
    <div class="fld" id="fldA"><label for="fa" id="la">English</label><div class="iw"><textarea id="fa" rows="1" maxlength="500" lang="en" autocapitalize="off" autocorrect="on" spellcheck="true" enterkeyhint="done"></textarea><button type="button" class="spk fspk" data-fs="a" hidden aria-label="Play"></button><button type="button" class="more" id="moA" data-more="a" hidden aria-expanded="false" aria-controls="altA" aria-label="Show more translations and examples"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div><div class="alt" id="altA" hidden></div></div>
+   <div class="fld" id="fldR" hidden><label for="fr">Reading <span class="mut">(kana · romaji, goes into the note)</span></label><input id="fr" maxlength="200" lang="ja" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="e.g. たべる · taberu"></div>
    <p class="small" id="aiHint" hidden></p>
    <div id="fdup" aria-live="polite" hidden></div>
    <p class="small" id="fmsg" aria-live="polite"></p>
@@ -314,7 +315,7 @@ table.ct{background:#fff}html.night table.ct{background:#1d1a17}#wl table.ct{bac
   <div><label for="sB">Your language</label><input id="sB"></div>
   <div><label for="sBc">Voice code</label><input id="sBc" list="codes" placeholder="e.g. de-DE"></div>
  </div>
- <datalist id="codes"><option value="en-GB"><option value="en-US"><option value="de-DE"><option value="fr-FR"><option value="es-ES"><option value="it-IT"><option value="pt-PT"><option value="nl-NL"><option value="sv-SE"></datalist>
+ <datalist id="codes"><option value="en-GB"><option value="en-US"><option value="de-DE"><option value="fr-FR"><option value="es-ES"><option value="it-IT"><option value="pt-PT"><option value="nl-NL"><option value="sv-SE"><option value="ja-JP"></datalist>
  <h3>Pronunciation</h3>
  <div class="grid">
   <div><label for="sV">Voice for the language you learn</label><select id="sV"></select></div>
@@ -417,7 +418,7 @@ const PID=/^[a-z]{2,3}-[a-z]{2,3}$/,pairOf=c=>c.pair||'en-de',curPid=()=>(S.meta
 const isSp=P=>P&&P.l==='sp',pairName=p=>p.l==='sp'?'Special · '+(LANGS[p.b]||[p.b])[0]:p.bn+' – '+p.ln;
 function mkPair(id,o){if(id.startsWith('sp-')){const b=id.slice(3),B=LANGS[b]||[b,b];return Object.assign({id,l:'sp',b,ln:'Term',lc:B[1],bn:'Explanation',bc:B[1]},o||{})}
  const[l,b]=id.split('-'),L=LANGS[l]||[l.toUpperCase(),l],B=LANGS[b]||[b.toUpperCase(),b];return Object.assign({id,l,b,ln:L[0],lc:L[1],bn:B[0],bc:B[1]},o||{})}
-function pairs(){const st=(S.meta.cfg&&S.meta.cfg.pairs)||{},ids=['en-de','es-de',...Object.keys(st),'sp-de','sp-en'];for(const c of S.cards)if(!c.del&&c.pair)ids.push(c.pair);
+function pairs(){const st=(S.meta.cfg&&S.meta.cfg.pairs)||{},ids=['en-de','es-de','ja-en',...Object.keys(st),'sp-de','sp-en'];for(const c of S.cards)if(!c.del&&c.pair)ids.push(c.pair);
  return[...new Set(ids)].filter(x=>PID.test(x)).map(id=>mkPair(id,st[id]))}
 const curPair=()=>pairs().find(p=>p.id===curPid())||mkPair('en-de');
 const cfg=()=>{const k=Object.assign({},DEF,S.meta.cfg||{}),P=curPair();k.langA=P.ln;k.codeA=P.lc;k.langB=P.bn;k.codeB=P.bc;k.pair=P.id;return k};
@@ -809,12 +810,13 @@ function parseSec(sec,from,to){const groups=[];let g=null,inTr=false,se=null,nee
  for(const raw of sec.split('\n')){const line=raw.trim();const h=/^(={3,6})\s*(.+?)\s*\1$/.exec(line);
   if(h){const name=wclean(h[2]);if(POS.test(name)){g={pos:name[0].toUpperCase()+name.slice(1),g:'',senses:[],defs:[],ex:[]};groups.push(g)}inTr=/^Translations$/i.test(name);continue}
   if(!g)continue;
+  if(from==='ja'&&!g.r){const m=/^\{\{(ja-[a-z-]+\|[^{}]*)\}\}/.exec(line);if(m){const r=tplArgs(m[1]).pos.map(x=>x.replace(/[\s^.%-]/g,'')).find(isKana);if(r)g.r=r}}
   if(from!=='en'&&!g.g){const m=new RegExp('^\\{\\{'+from+'-(?:noun|proper noun)\\|([mfn])').exec(line);if(m)g.g=m[1]}
   if(inTr){if(/\{\{(trans-see|see translation subpage|checktrans-top)/i.test(line)){if(!/checktrans/i.test(line))needSub=true;continue}
    const tt=firstTpl(line,['trans-top','trans-top-also']);if(tt){const{pos}=tplArgs(tt);se={gloss:wclean(pos[0]||''),words:[]};g.senses.push(se);continue}
    if(/^\{\{trans-bottom/.test(line)){se=null;continue}
    if(se&&/^\*/.test(line)){const re=/\{\{(t\+?|tt\+?|t-simple|t\+check|t-check)\|([^{}]*)\}\}/g;let m;
-    while((m=re.exec(line))){const{pos}=tplArgs(m[1]+'|'+m[2]);if(!TOC.includes(pos[0])||!pos[1])continue;const w=wclean(pos[1]);if(w&&!se.words.some(x=>x.w===w))se.words.push({w,g:(pos.slice(2).find(x=>/^[mfnp](-[sp])?$/.test(x))||'')[0]||''})}}
+    while((m=re.exec(line))){const{pos,named}=tplArgs(m[1]+'|'+m[2]);if(!TOC.includes(pos[0])||!pos[1])continue;const w=wclean(pos[1]);if(to==='ja'&&w&&named.tr)rdPut(w,named.tr);if(w&&!se.words.some(x=>x.w===w))se.words.push({w,g:(pos.slice(2).find(x=>/^[mfnp](-[sp])?$/.test(x))||'')[0]||''})}}
    continue}
   if(/^#[^:*#]/.test(line)){const d=wclean(line.replace(/^#\s*/,''));if(d)g.defs.push(d)}
   else if(/^#:/.test(line)&&!/^#::/.test(line)){const ex=wExample(line,from);if(ex&&g.ex.length<3)g.ex.push(ex)}}
@@ -862,16 +864,35 @@ async function wikt(word,from,to){const L=LNAME;if(from===to||word.split(/\s+/).
   out=r.groups.length?r.groups:null}
  wCache.set(k,out);return out}
 const TSCHEMA={type:'object',additionalProperties:false,required:['translation','alternatives'],properties:{translation:{type:'string'},alternatives:{type:'array',items:{type:'string'}}}};
+const TSCHEMA_JA={type:'object',additionalProperties:false,required:['translation','alternatives','reading'],properties:{translation:{type:'string'},alternatives:{type:'array',items:{type:'string'}},reading:{type:'string'}}};
+/* Japanese: kana -> romaji (Hepburn), offline; readings found online are kept in RC (word -> kana) */
+const KANA='あa いi うu えe おo かka きki くku けke こko さsa しshi すsu せse そso たta ちchi つtsu てte とto なna にni ぬnu ねne のno はha ひhi ふfu へhe ほho まma みmi むmu めme もmo やya ゆyu よyo らra りri るru れre ろro わwa ゐi ゑe をo んn がga ぎgi ぐgu げge ごgo ざza じji ずzu ぜze ぞzo だda ぢji づzu でde どdo ばba びbi ぶbu べbe ぼbo ぱpa ぴpi ぷpu ぺpe ぽpo ぁa ぃi ぅu ぇe ぉo ゃya ゅyu ょyo ゎwa ゔvu',K2R=Object.fromEntries(KANA.split(' ').map(x=>[x[0],x.slice(1)]));
+const isKana=t=>/^[\u3041-\u309f\u30a1-\u30ffー・\s]+$/.test(t)&&/[\u3041-\u30ff]/.test(t);
+function romaji(t){t=String(t).replace(/[\u30a1-\u30f6]/g,c=>String.fromCharCode(c.charCodeAt(0)-96));let o='',pv='',dbl=false;
+ const put=x=>{o=o.slice(0,o.length-pv.length)+x;pv=x};
+ for(let i=0;i<t.length;i++){const c=t[i];
+  if(c==='っ'){dbl=true;continue}
+  if(c==='ー'){const v=/[aeiou]$/.exec(o);if(v){o+=v[0];pv=''}continue}
+  if('ゃゅょ'.includes(c)&&/i$/.test(pv)&&pv.length>1){const v=K2R[c][1];put(/^(sh|ch|j)i$/.test(pv)?pv.slice(0,-1)+v:pv.slice(0,-1)+'y'+v);continue}
+  if('ぁぃぅぇぉ'.includes(c)&&pv){const v=K2R[c];put(pv==='u'?'w'+v:/^(sh|ch|j)i$/.test(pv)?pv.slice(0,-1)+v:pv.slice(0,-1)+v);continue}
+  let r=K2R[c];if(r===undefined){o+=c==='・'?' ':c;pv='';dbl=false;continue}
+  if(dbl){o+=r.startsWith('ch')?'t':/^[aeiou]/.test(r)?'':r[0];dbl=false}
+  if(/^[aeiouy]/.test(r)&&t[i-1]==='ん')o+="'";
+  o+=r;pv=r}
+ return o.replace(/\b(konnichi|konban)ha\b/g,'$1wa')}
+const RC=new Map(),rdKana=x=>{x=String(x||'').trim();const m=/[\u3041-\u30ffー]+(?:[\s・][\u3041-\u30ffー]+)*/.exec(x);return m?m[0]:x.split(',')[0].trim()};
+function rdPut(w,r){w=String(w||'').trim();r=rdKana(r);if(w&&r&&!RC.has(w))RC.set(w,r)}
+const rdFmt=r=>{r=String(r||'').trim();return r&&isKana(r)?r+' · '+romaji(r):r};
 const LNAME={en:'English',de:'German',fr:'French',es:'Spanish',it:'Italian',nl:'Dutch',pt:'Portuguese',pl:'Polish',tr:'Turkish',sv:'Swedish',zh:'Chinese',ja:'Japanese'};
 async function translateClaude(text,from,to){const apiKey=sec('apiKey');if(!apiKey)throw new Error('no key');if(!window.Anthropic)throw new Error('no sdk');
  const k='c|'+from+'|'+to+'|'+norm(text);if(tCache.has(k))return tCache.get(k);
- const client=new window.Anthropic({apiKey,dangerouslyAllowBrowser:true}),fl=LNAME[from]||from,tl=LNAME[to]||to;
- const r=await client.messages.create({model:'claude-haiku-5-5',max_tokens:1500,thinking:{type:'disabled'},output_config:{effort:'low',format:{type:'json_schema',schema:TSCHEMA}},
-  system:`You translate for a vocabulary app. Translate the ${fl} input into natural ${tl}. For a single word or short phrase give the most common translation in base form (verbs as infinitive, nouns without article) and up to 4 alternatives for other meanings or word types, each like "Lauf (noun)". For sentences give one natural translation and at most 2 alternative wordings. Keep the input's capitalisation style. Output JSON only.`,
+ const client=new window.Anthropic({apiKey,dangerouslyAllowBrowser:true}),fl=LNAME[from]||from,tl=LNAME[to]||to,ja=from==='ja'||to==='ja';
+ const r=await client.messages.create({model:'claude-haiku-5-5',max_tokens:1500,thinking:{type:'disabled'},output_config:{effort:'low',format:{type:'json_schema',schema:ja?TSCHEMA_JA:TSCHEMA}},
+  system:`You translate for a vocabulary app. Translate the ${fl} input into natural ${tl}. For a single word or short phrase give the most common translation in base form (verbs as infinitive, nouns without article) and up to 4 alternatives for other meanings or word types, each like "Lauf (noun)". For sentences give one natural translation and at most 2 alternative wordings. Keep the input's capitalisation style.${ja?` Write Japanese the way it is normally written (kanji and kana). In "reading" give the reading of the Japanese text (${from==='ja'?'the input':'your main translation'}) fully in hiragana (katakana words in katakana).`:''} Output JSON only.`,
   messages:[{role:'user',content:text}]});
  if(r.stop_reason==='refusal')throw new Error('refused');
  const t=(r.content||[]).find(b=>b.type==='text');const j=JSON.parse(t?t.text:'{}');
- const out={main:String(j.translation||'').trim(),alts:(j.alternatives||[]).map(x=>String(x).trim()).filter(Boolean).slice(0,6),src:'claude'};tCache.set(k,out);return out}
+ const out={main:String(j.translation||'').trim(),alts:(j.alternatives||[]).map(x=>String(x).trim()).filter(Boolean).slice(0,6),src:'claude'};if(ja&&j.reading)rdPut(from==='ja'?text.trim():out.main,j.reading);tCache.set(k,out);return out}
 function aiErr(e){const s=e&&e.status,m=String(e&&e.message||e||'');
  if(m==='no key')return 'No API key is saved on this device (Data, person icon).';
  if(m==='no sdk')return 'The AI part did not load. Reload the app while online.';
@@ -929,7 +950,7 @@ function lookup(from){const src=from==='a'?'#fa':'#fb',dst=from==='a'?'b':'a',tx
  setMsg('Translating…');const fl=lc(from==='a'?k.codeA:k.codeB),tl=lc(from==='a'?k.codeB:k.codeA),mo=moEl(dst);mo.hidden=false;mo.classList.add('wait');
  const pT=translate(txt,fl,tl).catch(()=>null),pD=wikt(txt,fl,tl).catch(()=>null);
  pT.then(r=>{if(my!==tSeq||F[dst].user)return;if(r&&r.main){fillField(dst,r.main,r.alts);setMsg(r.aiErr?'Claude did not answer: '+r.aiErr+' Used the free translation instead.':'Translated automatically.')}});
- Promise.all([pT,pD]).then(([r,d])=>{if(my!==tSeq)return;mo.classList.remove('wait');ALT[dst].dict=d;
+ Promise.all([pT,pD]).then(([r,d])=>{if(my!==tSeq)return;mo.classList.remove('wait');ALT[dst].dict=d;if(fl==='ja'&&d){const g=d.find(x=>x.r);if(g)rdPut(txt,g.r)}
   if(!(r&&r.main)&&!F[dst].user){const w=firstDictWord(d);if(w){fillField(dst,w,[]);setMsg('Translated automatically.')}else setMsg(r?'No translation found.':'Translation is not available right now. Type it yourself.')}
   renderAlt(dst);if(!moEl(dst).hidden&&$('#fmsg').textContent==='Translated automatically.')setMsg('Translated automatically. The arrow shows more.')})}
 function grow(el){el.classList.toggle('long',el.value.length>40);el.style.height='auto';el.style.height=el.scrollHeight+4+'px'}
@@ -954,11 +975,16 @@ $('#fdup').addEventListener('click',e=>{const t=e.target.closest('[data-dup]');i
  if(pairOf(c)!==curPid())setPair(pairOf(c),true);location.hash='words';setTimeout(()=>{$('#ql').innerHTML=listOpts(c.list);$('#ql').value=c.list||'';$('#qf').value='';$('#q').value=flat(c.a);shown=150;renderWords()},50)});
 document.querySelectorAll('.fspk').forEach(b=>{b.innerHTML=SPK;b.onclick=e=>{e.preventDefault();const k=cfg(),x=b.dataset.fs;speak($('#f'+x).value,x==='a'?k.codeA:k.codeB)}});
 function spkVis(){document.querySelectorAll('.fspk').forEach(b=>{b.hidden=!canSpeak||!$('#f'+b.dataset.fs).value.trim()})}
-setInterval(()=>{if(!document.hidden&&$('#v-add').classList.contains('on')){dupCheck();spkVis()}},350);
-function clearHand(){$('#fa').value=$('#fb').value=$('#fn').value='';growAll();['a','b'].forEach(x=>{F[x].user=F[x].auto=false});resetAlt('a');resetAlt('b');$('#fa').classList.remove('auto');$('#fb').classList.remove('auto');setMsg('');tSeq++}
+let rdLast='',rdUser=false;
+function rdTick(){const P=curPair(),js=P.l==='ja'?'a':P.b==='ja'?'b':'';$('#fldR').hidden=!js;if(!js)return;
+ const t=$('#f'+js).value.trim(),sig=t+'\u0001'+RC.size;if(sig===rdLast)return;rdLast=sig;if(rdUser)return;
+ const r=!t?'':isKana(t)?t:RC.get(t)||'';$('#fr').value=rdFmt(r)}
+$('#fr').addEventListener('input',()=>{rdUser=!!$('#fr').value.trim()});
+setInterval(()=>{if(!document.hidden&&$('#v-add').classList.contains('on')){dupCheck();spkVis();rdTick()}},350);
+function clearHand(){$('#fa').value=$('#fb').value=$('#fn').value=$('#fr').value='';rdUser=false;rdLast='';growAll();['a','b'].forEach(x=>{F[x].user=F[x].auto=false});resetAlt('a');resetAlt('b');$('#fa').classList.remove('auto');$('#fb').classList.remove('auto');setMsg('');tSeq++}
 $('#fClr').onclick=()=>{clearHand();$(isSp(curPair())?'#fa':'#fb').focus()};
 $('#f').addEventListener('submit',e=>{
- e.preventDefault();const a=str($('#fa').value,500),b=str($('#fb').value,1500),note=str($('#fn').value,500),list=curList();
+ e.preventDefault();const a=str($('#fa').value,500),b=str($('#fb').value,1500),rd=$('#fldR').hidden?'':str($('#fr').value,200),n0=str($('#fn').value,500),note=str(rd&&!n0.includes(rd)?rd+(n0?'\n'+n0:''):n0,500),list=curList();
  if(!a||!b){setMsg('Fill in both fields, or wait for the translation.');return}
  const dup=live().find(c=>key(c.a)===key(a)&&norm(c.b)===norm(b));if(dup){setMsg(`Already in ${dup.list?'“'+dup.list+'”':'your box'}. Not added again.`,true);return}
  const c=mk(a,b,note,list);S.cards.push(c);save([c]);clearHand();setMsg(`Added “${a}” to ${list?'“'+list+'”':'your box'}.`);$(isSp(curPair())?'#fa':'#fb').focus();badge()});
@@ -1000,7 +1026,8 @@ async function aiFind(){
  const SPP=curPair();const system=isSp(SPP)?`You help a learner build flashcards of technical and academic terms. From the material (text and/or photos) pick the terms worth learning. For each item give: word = the term in base form; translation = a short, clear explanation of the term as used in the material, in ${LNAME[SPP.b]||SPP.b}, at most 40 words; example = a short sentence from the material using the term, else empty; already_have = if the same term is in <words_i_already_have>, that entry, else empty. If the material is already a list of terms with explanations, take every entry as given. Do not invent items that are not in the material.`:`You help a learner build a vocabulary box. The learner studies ${k.langA}; their own language is ${k.langB}.
 From the material (text and/or photos) pick the ${k.langA} words and phrases worth learning. If the material is already a vocabulary list with translations, take every entry as given and keep the learner's translations.
 For each item give: word = the ${k.langA} word or phrase in base form (verbs with "to", nouns without article unless the article matters); translation = the most fitting ${k.langB} translation for the meaning used in the material, at most three alternatives separated by commas; example = a short ${k.langA} example sentence, from the material if there is one, else empty; already_have = if the same word or an obvious variant (other form, spelling, with or without "to"/article) is in the learner's list, copy that entry exactly, otherwise empty.
-Skip names, numbers and very basic words (like "the", "is", "and") unless the material is a list. Do not invent items that are not in the material.`;
+Skip names, numbers and very basic words (like "the", "is", "and") unless the material is a list. Do not invent items that are not in the material.${SPP.l==='ja'?`
+Japanese: write word the way it is normally written (kanji and kana; verbs and adjectives in dictionary form, no "to"). Start example with the word's reading fully in hiragana (katakana words in katakana) on its own line, then a short Japanese example sentence on the next line if there is one.`:''}`;
  try{
   const client=new window.Anthropic({apiKey,dangerouslyAllowBrowser:true});
   const req={model:k.aiModel,max_tokens:16000,system,messages:[{role:'user',content}],output_config:{effort:'medium',format:{type:'json_schema',schema:SCHEMA}}};
@@ -1010,7 +1037,7 @@ Skip names, numbers and very basic words (like "the", "is", "and") unless the ma
   const tb=r.content.find(b=>b.type==='text');const items=JSON.parse(tb?tb.text:'{"items":[]}').items||[];
   const have=new Map(live().map(c=>[key(c.a),c])),seen=new Set();
   found=items.map(x=>{const w=str(x.word,500),t=str(x.translation,1500);if(!w||!t)return null;const kk=key(w);if(seen.has(kk))return null;seen.add(kk);
-   const dup=have.get(kk)||(x.already_have?have.get(key(x.already_have)):null);return{a:w,b:t,note:str(x.example,500),dup,on:!dup}}).filter(Boolean);
+   const dup=have.get(kk)||(x.already_have?have.get(key(x.already_have)):null);let nt=String(x.example||'');if(SPP.l==='ja'){const ls=nt.split('\n'),f=ls[0].trim();if(isKana(f)&&!/[。、]/.test(f)){ls[0]=rdFmt(f);nt=ls.join('\n')}else if(isKana(w))nt=rdFmt(w)+(nt?'\n'+nt:'')}return{a:w,b:t,note:str(nt,500),dup,on:!dup}}).filter(Boolean);
   renderFound();$('#aiMsg').textContent='';
  }catch(e){console.warn(e);$('#aiMsg').textContent='AI import failed: '+aiErr(e)}
  finally{btn.disabled=false}
